@@ -13,10 +13,11 @@ FastAPI Backend (backend/app/main.py)
   ├── /subjects/*   ──► subjects.py   ──► dependencies.py (get_current_user)
   ├── /documents/ai/* & /{id}/(summary|notes|questions|chat*)
   │                 ──► document_ai.py──► ai_chunking.py + ai_service.py (Gemini)
-  └── /documents/*  ──► documents.py  ──► file_storage.py + pdf_processor.py (pypdf)
+  ├── /documents/*  ──► documents.py  ──► file_storage.py + pdf_processor.py (pypdf)
+  └── /pyq/*        ──► pyq.py        ──► pyq_analyzer.py + file_storage.py (uploads/pyqs/)
                                               │
                                               ▼
-                       MySQL (SQLAlchemy ORM) + Local Disk (backend/uploads/pdfs/user_{id}/)
+                       MySQL (SQLAlchemy ORM) + Local Disk (backend/uploads/)
 ```
 
 ## 2. Directory Structure (Verified at Commit `5acb8d4`)
@@ -43,11 +44,14 @@ students intelligent platform/
 │           ├── PlaceholderPage.jsx
 │           ├── SubjectWorkspace.jsx
 │           ├── AIPDFAssistant.jsx
+│           ├── PYQAnalysis.jsx
 │           ├── Icons.jsx
 │           ├── dashboard/
 │           │   ├── Dashboard.jsx
 │           │   ├── EduIllustrations.jsx
 │           │   └── StudyProgressCharts.jsx
+│           ├── pyq/
+│           │   └── PYQCharts.jsx
 │           └── pdf-ai/
 │               ├── AIToolModal.jsx
 │               ├── AISummaryPanel.jsx
@@ -59,23 +63,30 @@ students intelligent platform/
     ├── .env.example           # Safe env template
     ├── requirements.txt       # Pinned direct backend dependencies
     ├── .venv/                 # Python virtual environment (gitignored)
-    ├── uploads/pdfs/          # Student-isolated PDF files (gitignored)
+    ├── uploads/
+    │   ├── pdfs/              # Student-isolated PDF study materials (gitignored)
+    │   └── pyqs/              # Student-isolated PYQ PDFs (gitignored)
     ├── migrations/
-    │   └── 001_add_ai_pdf_tables.sql
+    │   ├── 001_add_ai_pdf_tables.sql
+    │   └── 002_add_pyq_analysis_tables.sql
     ├── tests/
     │   ├── test_ai_foundation.py
-    │   └── test_ai_endpoints.py
+    │   ├── test_ai_endpoints.py
+    │   └── test_pyq_analysis.py
     ├── create_tables.py       # SQLAlchemy Base.metadata.create_all helper
     ├── test_db.py             # MySQL connection check
     └── app/
         ├── main.py            # FastAPI app + CORS + router registration
         ├── database.py        # PyMySQL engine + SessionLocal + get_db
-        ├── models.py          # User, Subject, Document + AI output/chat ORM models
+        ├── models.py          # User, Subject, Document, AI output/chat, PYQ ORM models
         ├── schemas.py         # Core Pydantic request/response schemas
         ├── ai_schemas.py      # AI Summary/Notes/Questions/Chat schemas
         ├── ai_service.py      # Modular CentralAIService + GeminiAIProvider
         ├── ai_chunking.py     # Page-preserving chunker, TF-IDF retrieval, injection defense
         ├── document_ai.py     # /documents/* AI endpoints
+        ├── pyq_schemas.py     # PYQ request/response schemas
+        ├── pyq_analyzer.py    # Deterministic PYQ parser & frequency/similarity analyzer
+        ├── pyq.py             # /pyq/* endpoints
         ├── security.py        # Argon2 password hash & JWT encode/decode
         ├── dependencies.py    # get_current_user & require_admin
         ├── auth.py            # /auth endpoints
@@ -93,16 +104,14 @@ users (id PK, full_name, email UNIQUE, password_hash, role, is_active,
   ▼
 subjects (id PK, user_id FK, name, code, description, created_at, updated_at)
   │       UNIQUE (user_id, code)
-  │  1 : N (documents.subject_id -> subjects.id, ON DELETE RESTRICT)
-  ▼
-documents (id PK, subject_id FK, original_filename, stored_filename UNIQUE,
-           file_size, page_count, extracted_text LONGTEXT,
-           extraction_status, extraction_error, created_at, updated_at)
-  ├── 1 : N (ON DELETE CASCADE) ──► document_ai_outputs (summary | notes | questions, versioned)
-  └── 1 : N (ON DELETE CASCADE) ──► document_chat_sessions
-                                        │ 1 : N (ON DELETE CASCADE)
-                                        ▼
-                                    document_chat_messages (role, content, cited_pages_json, is_grounded)
+  ├── 1 : N (ON DELETE RESTRICT) ──► documents (...)
+  │     ├── 1 : N (ON DELETE CASCADE) ──► document_ai_outputs (summary | notes | questions, versioned)
+  │     └── 1 : N (ON DELETE CASCADE) ──► document_chat_sessions
+  │                                           │ 1 : N (ON DELETE CASCADE)
+  │                                           ▼
+  │                                       document_chat_messages (role, content, cited_pages_json, is_grounded)
+  ├── 1 : N (ON DELETE RESTRICT) ──► previous_year_papers (exam_title, exam_year, semester_label, total_marks, PDF text/status)
+  └── 1 : N (ON DELETE CASCADE)  ──► pyq_analysis_results (source_paper_ids_json, source_papers_json, questions/patterns/charts JSON)
 ```
 
 ## 4. Storage & Security Architecture

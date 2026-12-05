@@ -380,6 +380,28 @@ export function getDocumentText(documentId) {
 }
 
 
+// Shared binary download helper
+async function downloadAuthenticatedPdf(endpoint, originalFilename = 'document.pdf') {
+  const blob = await apiRequest(endpoint, {
+    responseType: 'blob',
+  })
+
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = originalFilename
+
+  try {
+    document.body.appendChild(link)
+    link.click()
+  } finally {
+    link.remove()
+    setTimeout(() => {
+      URL.revokeObjectURL(objectUrl)
+    }, 1000)
+  }
+}
+
 // 16. Download original PDF
 
 export async function downloadDocument(
@@ -387,51 +409,10 @@ export async function downloadDocument(
   originalFilename = 'document.pdf'
 ) {
 
-  // Retrieve PDF with JWT authentication
-
-  const blob = await apiRequest(
+  return downloadAuthenticatedPdf(
     `/documents/${documentId}/download`,
-    {
-      responseType: 'blob',
-    }
+    originalFilename
   )
-
-
-  // Create a temporary browser download URL
-
-  const objectUrl = URL.createObjectURL(
-    blob
-  )
-
-
-  // Create temporary download link
-
-  const link = document.createElement('a')
-
-  link.href = objectUrl
-
-  link.download = originalFilename
-
-
-  try {
-
-    document.body.appendChild(link)
-
-    link.click()
-
-  } finally {
-
-    link.remove()
-
-    // Release temporary browser memory
-
-    setTimeout(() => {
-
-      URL.revokeObjectURL(objectUrl)
-
-    }, 1000)
-
-  }
 
 }
 
@@ -546,6 +527,100 @@ export function sendDocumentChatMessage(documentId, payload) {
   return apiRequest(`/documents/${documentId}/chat`, {
     method: 'POST',
     body: JSON.stringify(payload),
+  })
+
+}
+
+
+// =====================================
+// PREVIOUS YEAR PAPER ANALYSIS (MODULE 2)
+// =====================================
+
+
+export function uploadPYQPaper(formData) {
+
+  return apiRequest('/pyq/papers/upload', {
+    method: 'POST',
+    body: formData,
+  })
+
+}
+
+export function getPYQPapers({
+  subjectId = null,
+  examYear = null,
+  semesterLabel = null,
+} = {}) {
+
+  const params = new URLSearchParams()
+
+  if (subjectId !== null && subjectId !== undefined && subjectId !== '') {
+    params.set('subject_id', String(subjectId))
+  }
+  if (examYear !== null && examYear !== undefined && examYear !== '') {
+    params.set('exam_year', String(examYear))
+  }
+  if (semesterLabel) {
+    params.set('semester_label', semesterLabel)
+  }
+
+  const query = params.toString()
+  return apiRequest(query ? `/pyq/papers?${query}` : '/pyq/papers')
+
+}
+
+export function extractPYQPaperText(paperId) {
+
+  return apiRequest(`/pyq/papers/${paperId}/extract`, {
+    method: 'POST',
+  })
+
+}
+
+export function getPYQPaperText(paperId) {
+
+  return apiRequest(`/pyq/papers/${paperId}/text`)
+
+}
+
+export function downloadPYQPaper(paperId, originalFilename = 'question_paper.pdf') {
+
+  return downloadAuthenticatedPdf(`/pyq/papers/${paperId}/download`, originalFilename)
+
+}
+
+export function deletePYQPaper(paperId) {
+
+  return apiRequest(`/pyq/papers/${paperId}`, {
+    method: 'DELETE',
+  })
+
+}
+
+export function analyzePYQPapers(payload) {
+
+  return apiRequest('/pyq/analyze', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+export function getPYQAnalyses(subjectId = null) {
+
+  const endpoint =
+    subjectId !== null && subjectId !== undefined && subjectId !== ''
+      ? `/pyq/analyses?subject_id=${encodeURIComponent(String(subjectId))}`
+      : '/pyq/analyses'
+
+  return apiRequest(endpoint)
+
+}
+
+export function deletePYQAnalysis(analysisId) {
+
+  return apiRequest(`/pyq/analyses/${analysisId}`, {
+    method: 'DELETE',
   })
 
 }

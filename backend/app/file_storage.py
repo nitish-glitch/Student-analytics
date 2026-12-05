@@ -16,6 +16,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Main PDF storage directory
 PDF_STORAGE_DIR = BASE_DIR / "uploads" / "pdfs"
 
+# PYQ PDF storage directory
+PYQ_STORAGE_DIR = BASE_DIR / "uploads" / "pyqs"
+
 
 # Maximum allowed file size: 20 MB
 MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -29,30 +32,33 @@ CHUNK_SIZE = 1024 * 1024
 # INITIALIZE STORAGE
 # =====================================
 
-def initialize_storage():
+def initialize_storage(base_dir: Path = PDF_STORAGE_DIR):
 
-    PDF_STORAGE_DIR.mkdir(
+    base_dir.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    return PDF_STORAGE_DIR
+    return base_dir
 
 
 # =====================================
 # CREATE USER STORAGE DIRECTORY
 # =====================================
 
-def get_user_storage_directory(user_id: int):
+def get_user_storage_directory(
+    user_id: int,
+    base_dir: Path = PDF_STORAGE_DIR
+):
 
     if user_id <= 0:
 
         raise ValueError("Invalid user ID")
 
-    initialize_storage()
+    initialize_storage(base_dir=base_dir)
 
     user_directory = (
-        PDF_STORAGE_DIR / f"user_{user_id}"
+        base_dir / f"user_{user_id}"
     )
 
     user_directory.mkdir(
@@ -108,7 +114,8 @@ def validate_pdf_filename(filename: str):
 
 async def save_pdf_file(
     file: UploadFile,
-    user_id: int
+    user_id: int,
+    base_dir: Path = PDF_STORAGE_DIR
 ):
 
     file_path = None
@@ -137,7 +144,8 @@ async def save_pdf_file(
 
         # Create student's storage directory
         user_directory = get_user_storage_directory(
-            user_id
+            user_id,
+            base_dir=base_dir
         )
 
 
@@ -205,7 +213,8 @@ async def save_pdf_file(
 
 def get_pdf_path(
     user_id: int,
-    stored_filename: str
+    stored_filename: str,
+    base_dir: Path = PDF_STORAGE_DIR
 ):
 
     if user_id <= 0:
@@ -232,7 +241,7 @@ def get_pdf_path(
 
 
     user_directory = (
-        PDF_STORAGE_DIR / f"user_{user_id}"
+        base_dir / f"user_{user_id}"
     ).resolve()
 
     file_path = (
@@ -257,12 +266,14 @@ def get_pdf_path(
 
 def delete_pdf_file(
     user_id: int,
-    stored_filename: str
+    stored_filename: str,
+    base_dir: Path = PDF_STORAGE_DIR
 ):
 
     file_path = get_pdf_path(
         user_id,
-        stored_filename
+        stored_filename,
+        base_dir=base_dir
     )
 
     if file_path.is_file():

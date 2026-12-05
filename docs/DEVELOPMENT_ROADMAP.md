@@ -33,8 +33,8 @@
 * **Task 61**: Chat with PDF *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
 * **Task 62**: Module-level automated integration verification *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
 
-### Module 2 — Previous Year Question Paper Analysis *(Planned)*
-* Upload and organize previous exam papers by subject/semester/year, extract questions, analyze repeated questions, topic frequency, unit distribution, marks breakdown, and preparation priorities.
+### Module 2 — Previous Year Question Paper Analysis *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* Upload and organize previous exam papers by subject/semester/year, extract questions, detect repeated and similar questions, analyze topic frequency, unit distribution, marks breakdown, multi-paper trends, saved analysis history, and optional AI recommendations.
 
 ### Module 3 — AI Assignment Helper *(Planned)*
 * Assignment question input, step-by-step conceptual explanations, programming/debugging guidance, math problem solving, and assignment history.

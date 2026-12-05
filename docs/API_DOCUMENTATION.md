@@ -68,3 +68,22 @@ All routes require authentication, verify document ownership (`Subject.user_id =
 | `POST` | `/documents/{document_id}/chat/sessions` | Bearer | `201`, `400`, `401`, `404` | Creates a new chat conversation session. |
 | `GET` | `/documents/{document_id}/chat/sessions/{session_id}` | Bearer | `200`, `401`, `404` | Returns session metadata and ordered message history. |
 | `POST` | `/documents/{document_id}/chat` | Bearer | `200`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Retrieves top relevant `[Page N]` chunks (TF-IDF), sends bounded history + question, validates cited pages, and saves turns. |
+
+---
+
+## 6. Previous Year Question Paper Analysis (`backend/app/pyq.py`)
+All routes require authentication and enforce student ownership (`user_id == current_user.id`).
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/pyq/papers/upload` | Bearer | `201`, `400`, `401`, `404`, `413`, `500` | Multipart upload (`subject_id`, `exam_title`, `exam_year`, `semester_label`, optional `total_marks`, `file` PDF <= `20 MiB`). |
+| `GET` | `/pyq/papers` | Bearer | `200`, `401`, `404` | Lists papers with optional filters (`?subject_id=&exam_year=&semester_label=`). |
+| `GET` | `/pyq/papers/{paper_id}` | Bearer | `200`, `401`, `404` | Returns metadata for one question paper. |
+| `POST` | `/pyq/papers/{paper_id}/extract` | Bearer | `200`, `401`, `404`, `409` | Extracts `[Page N]` text via `pypdf` from `backend/uploads/pyqs/user_{id}/`. |
+| `GET` | `/pyq/papers/{paper_id}/text` | Bearer | `200`, `401`, `404` | Returns extracted text of the question paper. |
+| `GET` | `/pyq/papers/{paper_id}/download` | Bearer | `200`, `401`, `404` | Streams original PDF with `Cache-Control: private, no-store`. |
+| `DELETE` | `/pyq/papers/{paper_id}` | Bearer | `204`, `401`, `404`, `409` | Deletes DB row and stored PDF. |
+| `POST` | `/pyq/analyze` | Bearer | `201`, `400`, `401`, `404`, `500` | Runs deterministic single- or multi-paper analysis (questions, repeated/similar, topics, units, marks, historical patterns) plus optional AI recommendations (`AI_ENABLED=true` + consent), and saves history. |
+| `GET` | `/pyq/analyses` | Bearer | `200`, `401`, `404` | Lists saved analyses (optional `?subject_id=`). |
+| `GET` | `/pyq/analyses/{analysis_id}` | Bearer | `200`, `401`, `404` | Retrieves one saved analysis report. |
+| `DELETE` | `/pyq/analyses/{analysis_id}` | Bearer | `204`, `401`, `404` | Deletes one saved analysis record. |

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from app.file_storage import get_pdf_path
+from app.file_storage import PDF_STORAGE_DIR, get_pdf_path
 
 
 # =====================================
@@ -266,12 +266,14 @@ def extract_pdf_text(
 
 def process_stored_pdf(
     user_id: int,
-    stored_filename: str
+    stored_filename: str,
+    base_dir: Path = PDF_STORAGE_DIR
 ):
 
     file_path = get_pdf_path(
         user_id=user_id,
-        stored_filename=stored_filename
+        stored_filename=stored_filename,
+        base_dir=base_dir
     )
 
     return extract_pdf_text(file_path)

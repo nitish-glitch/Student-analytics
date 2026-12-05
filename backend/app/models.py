@@ -1,4 +1,4 @@
-
+﻿
 from sqlalchemy import (
     Column,
     Integer,
@@ -468,5 +468,246 @@ class DocumentChatMessage(Base):
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
+        nullable=False
+    )
+
+
+# =====================================
+# 7. PREVIOUS YEAR PAPER MODEL
+# =====================================
+
+class PreviousYearPaper(Base):
+    __tablename__ = "previous_year_papers"
+
+    __table_args__ = (
+        Index(
+            "ix_pyq_papers_user_subject_year",
+            "user_id",
+            "subject_id",
+            "exam_year",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    subject_id = Column(
+        Integer,
+        ForeignKey(
+            "subjects.id",
+            ondelete="RESTRICT"
+        ),
+        nullable=False
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    exam_title = Column(
+        String(150),
+        nullable=False
+    )
+
+    exam_year = Column(
+        Integer,
+        nullable=False
+    )
+
+    semester_label = Column(
+        String(50),
+        nullable=False
+    )
+
+    total_marks = Column(
+        Integer,
+        nullable=True
+    )
+
+    original_filename = Column(
+        String(255),
+        nullable=False
+    )
+
+    stored_filename = Column(
+        String(255),
+        unique=True,
+        nullable=False
+    )
+
+    file_size = Column(
+        Integer,
+        nullable=False
+    )
+
+    page_count = Column(
+        Integer,
+        nullable=True
+    )
+
+    extracted_text = Column(
+        LONGTEXT,
+        nullable=True
+    )
+
+    extraction_status = Column(
+        String(20),
+        default="pending",
+        server_default="pending",
+        nullable=False,
+        index=True
+    )
+
+    extraction_error = Column(
+        String(500),
+        nullable=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False
+    )
+
+
+# =====================================
+# 8. PYQ ANALYSIS RESULT MODEL
+# =====================================
+
+class PYQAnalysisResult(Base):
+    __tablename__ = "pyq_analysis_results"
+
+    __table_args__ = (
+        Index(
+            "ix_pyq_analysis_subject_user_created",
+            "subject_id",
+            "user_id",
+            "created_at",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    subject_id = Column(
+        Integer,
+        ForeignKey(
+            "subjects.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    analysis_title = Column(
+        String(200),
+        nullable=False
+    )
+
+    source_paper_ids_json = Column(
+        Text,
+        nullable=False
+    )
+
+    source_papers_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    analysis_mode = Column(
+        String(32),
+        default="deterministic",
+        server_default="deterministic",
+        nullable=False
+    )
+
+    extracted_questions_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    repeated_questions_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    similar_questions_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    topic_frequency_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    unit_distribution_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    marks_distribution_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    recommendations_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    ai_used = Column(
+        Boolean,
+        default=False,
+        server_default="0",
+        nullable=False
+    )
+
+    provider = Column(
+        String(32),
+        nullable=True
+    )
+
+    model = Column(
+        String(100),
+        nullable=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
         nullable=False
     )

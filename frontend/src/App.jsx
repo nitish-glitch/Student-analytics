@@ -9,6 +9,7 @@ import { TopNavbar } from './components/TopNavbar'
 import { ProfilePage } from './components/ProfilePage'
 import { SubjectWorkspace } from './components/SubjectWorkspace'
 import { AIPDFAssistant } from './components/AIPDFAssistant'
+import { PYQAnalysis } from './components/PYQAnalysis'
 
 import {
   AI_INSIGHTS,
@@ -834,6 +835,18 @@ export default function App() {
               onNavigate={handleNavigate}
 
               initialSubjectId={selectedPdfSubjectId}
+
+            />
+
+          ) : activeNav === 'previous-year-analysis' ? (
+
+            /* Previous Year Question Paper Analysis */
+
+            <PYQAnalysis
+
+              key={student.id}
+
+              onNavigate={handleNavigate}
 
             />
 

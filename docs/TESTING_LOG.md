@@ -20,6 +20,10 @@
 | 2026-12-05 | Task 56 Live Gemini Synthetic Check | Synthetic prompt (`"Explain what artificial intelligence is in two simple sentences."`) using `gemini-3.6-flash` | **BLOCKED (403 Free Tier Unavailable)** | API key authenticated (`models.list()` returned catalog), but project returned `403 PERMISSION_DENIED`: Gemini API free tier not available for college account project |
 | 2026-12-05 | MySQL Migration `001` | `mysqldump` backup + `001_add_ai_pdf_tables.sql` + FK/row-count verification | **PASSED** | Backup `eduai_pre_m1_backup.sql` (`5603` bytes) created; 3 tables & 5 `CASCADE` FKs verified; `users: 3`, `subjects: 1`, `documents: 0` unchanged |
 | 2026-12-05 | Tasks 57–62 Backend Automated Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASSED (Mocked AI)** | `13/13` unit & `TestClient` integration tests passed (`1.952s`) covering AI service limits, chunking, TF-IDF retrieval, prompt-injection sanitization, isolation, & cascade deletion |
+| 2026-12-05 | Module 1 Git Checkpoint (`99e25ac`) | Staged file & secret scan + local commit | **PASSED** | `27` approved files committed locally; `.env`, `backups/`, `.venv/`, `uploads/`, `node_modules/` excluded; nothing pushed |
+| 2026-12-05 | MySQL Migration `002` (Module 2) | `mysqldump` backup + `002_add_pyq_analysis_tables.sql` + FK/row-count check | **PASSED** | Backup `eduai_pre_m2_backup.sql` (`9,644` bytes) created; `previous_year_papers` & `pyq_analysis_results` + 4 FKs verified; existing data preserved |
+| 2026-12-05 | Module 1 + Module 2 Backend Regression Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASSED (Mocked AI)** | `14/14` tests passed (`2.320s`): all 13 Module 1 tests + Module 2 PYQ upload, filtering, multi-paper deterministic & optional mocked AI analysis, subject delete restriction, & cross-account isolation |
+| 2026-12-05 | Module 2 Frontend Lint & Build | `npm.cmd run lint` (`oxlint`) & `npm.cmd run build` (`vite build`) | **PASSED** | `0 warnings, 0 errors` across `31` files; `36 modules transformed`, built cleanly |
 
 ---
 
