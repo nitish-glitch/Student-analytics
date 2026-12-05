@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   getAdminAuditLogs,
   getAdminOverview,
+  getAdminStorageAudit,
   getAdminUsers,
   updateAdminUserStatus,
 } from '../services/api'
@@ -30,6 +31,7 @@ export function AdminPage({ currentAdminId }) {
   const [users, setUsers] = useState([])
   const [totalUsers, setTotalUsers] = useState(0)
   const [auditLogs, setAuditLogs] = useState([])
+  const [storageAudit, setStorageAudit] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [reloadTick, setReloadTick] = useState(0)
 
@@ -44,16 +46,18 @@ export function AdminPage({ currentAdminId }) {
       setIsLoading(true)
       setErrorMessage('')
       try {
-        const [ov, userRes, logs] = await Promise.all([
+        const [ov, userRes, logs, storageRes] = await Promise.all([
           getAdminOverview(),
           getAdminUsers({ limit: 50, offset: 0, search: searchQuery }),
           getAdminAuditLogs(50),
+          getAdminStorageAudit(),
         ])
         if (!isMounted) return
         setOverview(ov)
         setUsers(Array.isArray(userRes?.users) ? userRes.users : [])
         setTotalUsers(userRes?.total ?? 0)
         setAuditLogs(Array.isArray(logs) ? logs : [])
+        setStorageAudit(storageRes || null)
       } catch (err) {
         if (isMounted) {
           setErrorMessage(err.message || 'Unable to load admin metrics.')
@@ -158,6 +162,16 @@ export function AdminPage({ currentAdminId }) {
                 {overview.ai_service_status?.model})
               </p>
             </div>
+          </div>
+        )}
+
+        {storageAudit && (
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-700">
+            <span className="font-semibold text-slate-900">Storage Audit (Dry-Run):</span>{' '}
+            {storageAudit.orphaned_files?.length ?? 0} unreferenced disk file(s) (
+            {formatBytes(storageAudit.total_reclaimable_bytes)}) ·{' '}
+            {storageAudit.missing_document_records ?? 0} missing document file(s) ·{' '}
+            {storageAudit.missing_pyq_records ?? 0} missing PYQ file(s). No files auto-deleted.
           </div>
         )}
       </section>

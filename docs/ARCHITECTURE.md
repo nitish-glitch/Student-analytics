@@ -14,10 +14,16 @@ FastAPI Backend (backend/app/main.py)
   ├── /documents/ai/* & /{id}/(summary|notes|questions|chat*)
   │                 ──► document_ai.py──► ai_chunking.py + ai_service.py (Gemini)
   ├── /documents/*  ──► documents.py  ──► file_storage.py + pdf_processor.py (pypdf)
-  └── /pyq/*        ──► pyq.py        ──► pyq_analyzer.py + file_storage.py (uploads/pyqs/)
+  ├── /pyq/*        ──► pyq.py        ──► pyq_analyzer.py + file_storage.py (uploads/pyqs/)
+  ├── /assignments/*──► assignments.py──► CentralAIService / non-AI study guide
+  ├── /quizzes/*    ──► quizzes.py    ──► quiz engine + backend scoring
+  ├── /career/*     ──► career.py     ──► role skill-gap templates / AI roadmaps
+  ├── /analytics/*  ──► analytics.py  ──► real cross-module DB metrics & topic stats
+  ├── /settings/*   ──► settings.py   ──► user_preferences + storage quota summary
+  └── /admin/*      ──► admin.py      ──► require_admin aggregate metrics + audit logs
                                               │
                                               ▼
-                       MySQL (SQLAlchemy ORM) + Local Disk (backend/uploads/)
+                       MySQL (17 tables via SQLAlchemy ORM) + Local Disk (backend/uploads/)
 ```
 
 ## 2. Directory Structure (Verified at Commit `5acb8d4`)
@@ -45,6 +51,12 @@ students intelligent platform/
 │           ├── SubjectWorkspace.jsx
 │           ├── AIPDFAssistant.jsx
 │           ├── PYQAnalysis.jsx
+│           ├── AssignmentHelper.jsx
+│           ├── QuizGenerator.jsx
+│           ├── CareerRoadmap.jsx
+│           ├── PerformanceAnalytics.jsx
+│           ├── SettingsPage.jsx
+│           ├── AdminPage.jsx
 │           ├── Icons.jsx
 │           ├── dashboard/
 │           │   ├── Dashboard.jsx
@@ -68,18 +80,32 @@ students intelligent platform/
     │   └── pyqs/              # Student-isolated PYQ PDFs (gitignored)
     ├── migrations/
     │   ├── 001_add_ai_pdf_tables.sql
-    │   └── 002_add_pyq_analysis_tables.sql
+    │   ├── 002_add_pyq_analysis_tables.sql
+    │   ├── 003_add_assignment_helper_tables.sql
+    │   ├── 004_add_quiz_generator_tables.sql
+    │   ├── 005_add_career_roadmap_tables.sql
+    │   ├── 006_add_user_settings_table.sql
+    │   └── 007_add_admin_audit_logs_table.sql
+    ├── scripts/
+    │   └── provision_admin.py # Standalone CLI admin provisioning (owner-run only)
     ├── tests/
     │   ├── test_ai_foundation.py
     │   ├── test_ai_endpoints.py
-    │   └── test_pyq_analysis.py
+    │   ├── test_pyq_analysis.py
+    │   ├── test_assignments.py
+    │   ├── test_quizzes.py
+    │   ├── test_career.py
+    │   ├── test_analytics.py
+    │   ├── test_settings.py
+    │   ├── test_admin.py
+    │   └── test_security_regression.py
     ├── create_tables.py       # SQLAlchemy Base.metadata.create_all helper
     ├── test_db.py             # MySQL connection check
     └── app/
-        ├── main.py            # FastAPI app + CORS + router registration
+        ├── main.py            # FastAPI app + CORS + SecurityHeadersMiddleware + routers
         ├── database.py        # PyMySQL engine + SessionLocal + get_db
-        ├── models.py          # User, Subject, Document, AI output/chat, PYQ ORM models
-        ├── schemas.py         # Core Pydantic request/response schemas
+        ├── models.py          # 17 MySQL ORM models across Core + Modules 1–8
+        ├── schemas.py         # Auth, User, PasswordChange, Subject, Document schemas
         ├── ai_schemas.py      # AI Summary/Notes/Questions/Chat schemas
         ├── ai_service.py      # Modular CentralAIService + GeminiAIProvider
         ├── ai_chunking.py     # Page-preserving chunker, TF-IDF retrieval, injection defense
@@ -87,7 +113,15 @@ students intelligent platform/
         ├── pyq_schemas.py     # PYQ request/response schemas
         ├── pyq_analyzer.py    # Deterministic PYQ parser & frequency/similarity analyzer
         ├── pyq.py             # /pyq/* endpoints
+        ├── assignment_schemas.py & assignments.py  # /assignments/* endpoints
+        ├── quiz_schemas.py & quizzes.py            # /quizzes/* endpoints
+        ├── career_schemas.py & career.py           # /career/* endpoints
+        ├── analytics.py       # /analytics/* real cross-module aggregations
+        ├── settings.py        # /settings endpoints
+        ├── admin.py           # /admin/* role-gated endpoints + audit logs
         ├── security.py        # Argon2 password hash & JWT encode/decode
+        ├── security_hardening.py # Security headers, auth rate limiter, 250 MB storage quota
+        ├── maintenance.py     # Dry-run orphaned file audit & stale PDF recovery
         ├── dependencies.py    # get_current_user & require_admin
         ├── auth.py            # /auth endpoints
         ├── subjects.py        # /subjects endpoints
@@ -110,11 +144,17 @@ subjects (id PK, user_id FK, name, code, description, created_at, updated_at)
   │                                           │ 1 : N (ON DELETE CASCADE)
   │                                           ▼
   │                                       document_chat_messages (role, content, cited_pages_json, is_grounded)
-  ├── 1 : N (ON DELETE RESTRICT) ──► previous_year_papers (exam_title, exam_year, semester_label, total_marks, PDF text/status)
-  └── 1 : N (ON DELETE CASCADE)  ──► pyq_analysis_results (source_paper_ids_json, source_papers_json, questions/patterns/charts JSON)
+  ├── 1 : N (ON DELETE RESTRICT) ──► previous_year_papers (...)
+  ├── 1 : N (ON DELETE CASCADE)  ──► pyq_analysis_results (...)
+  └── User-scoped tables:
+        ├── assignments (user_id FK, subject_id SET NULL FK)
+        ├── quizzes ──► quiz_questions; quiz_attempts ──► quiz_attempt_answers
+        ├── career_roadmaps ──► roadmap_milestones
+        ├── user_preferences (user_id UNIQUE FK)
+        └── admin_audit_logs (actor_user_id FK)
 ```
 
 ## 4. Storage & Security Architecture
-* **Authentication**: Passwords hashed via `pwdlib` (`argon2`); login issues HS256 JWT tokens stored client-side in `sessionStorage` (`eduai_access_token`).
-* **Authorization**: Every `/subjects` and `/documents` route resolves the user from the JWT and verifies ownership (`Subject.user_id == current_user.id`).
-* **File Storage**: Uploaded PDFs are checked for `.pdf` extension, `%PDF-` magic header, and `20 MiB` max size (`1 MiB` chunk streaming). Files are saved with UUID filenames under `backend/uploads/pdfs/user_{user_id}/` and served only via authenticated `GET /documents/{id}/download` with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+* **Authentication**: Passwords hashed via `pwdlib` (`argon2`); login issues HS256 JWT tokens stored client-side in `sessionStorage` (`eduai_access_token`). Unexpected `401` responses trigger automatic session cleanup back to `AuthPage`.
+* **Authorization & Hardening**: Every student resource verifies `user_id` ownership; `/admin/*` endpoints strictly enforce `require_admin`. `SecurityHeadersMiddleware` adds defensive headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Cache-Control: no-store` on `/auth/*`), and `/auth/login` + `/auth/register` enforce sliding-window rate limiting (`429`).
+* **File Storage & Quotas**: Uploaded PDFs are checked for `.pdf` extension, `%PDF-` magic header, `20 MiB` max file size (`1 MiB` chunk streaming), and `250 MB` total per-account quota (`413`). Files are saved with UUID filenames under `backend/uploads/` and served only via authenticated download endpoints.

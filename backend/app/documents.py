@@ -41,6 +41,7 @@ from app.file_storage import (
 )
 
 from app.pdf_processor import process_stored_pdf
+from app.security_hardening import enforce_user_storage_quota
 
 
 # =====================================
@@ -191,6 +192,12 @@ async def upload_document(
 
     try:
 
+        enforce_user_storage_quota(
+            user_id=user_id,
+            incoming_bytes=saved_file["file_size"],
+            db=db,
+        )
+
         new_document = Document(
 
             subject_id=owned_subject_id,
@@ -226,6 +233,27 @@ async def upload_document(
                 new_document
             )
         )
+
+    except HTTPException:
+
+        db.rollback()
+
+        try:
+
+            delete_pdf_file(
+                user_id=user_id,
+                stored_filename=(
+                    saved_file["stored_filename"]
+                )
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Failed to clean up uploaded PDF after quota check"
+            )
+
+        raise
 
     except Exception:
 
@@ -294,6 +322,17 @@ def get_all_documents(
         gt=0
     ),
 
+    limit: int = Query(
+        default=200,
+        ge=1,
+        le=500
+    ),
+
+    offset: int = Query(
+        default=0,
+        ge=0
+    ),
+
     current_user: User = Depends(
         get_current_user
     ),
@@ -340,6 +379,8 @@ def get_all_documents(
             Document.created_at.desc(),
             Document.id.desc()
         )
+        .offset(offset)
+        .limit(limit)
         .all()
     )
 

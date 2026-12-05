@@ -6,7 +6,7 @@
 ## 2. Project Ownership & Repository Info
 * **Local Workspace**: `C:\Users\K Nitish\OneDrive\Desktop\students intelligent platform`
 * **OS / Shell**: Windows / PowerShell
-* **Current Git Checkpoint**: `5acb8d4` on branch `main` (*"Checkpoint Tasks 1-54: EduAI foundation, authentication, subjects and PDF workspace"*)
+* **Current Git Branch**: `main` (local commits covering Modules 1–9; no remote pushes)
 * **Frontend Local URL**: `http://localhost:5173`
 * **Backend Local URL**: `http://127.0.0.1:8000` (Swagger UI: `http://127.0.0.1:8000/docs`)
 

@@ -28,6 +28,9 @@
 | 2026-12-05 | Modules 1–3 Regression & Assignment Tests | `unittest discover -s tests -v` + `oxlint` + `vite build` | **PASSED** | `15/15` backend tests passed; `oxlint` (`0 warnings, 0 errors`); `vite build` clean |
 | 2026-12-05 | MySQL Migration `004` (Module 4) | External `mysqldump` backup + `004_add_quiz_generator_tables.sql` | **PASSED** | Backup `eduai_pre_m4_backup.sql` (`15,076` bytes); 4 quiz tables verified; existing counts preserved |
 | 2026-12-05 | Modules 1–4 Regression & Quiz Tests | `unittest discover -s tests -v` + `oxlint` + `vite build` | **PASSED** | `16/16` backend tests passed (answers hidden pre-submit, backend scoring, subject stats, isolation); `oxlint` (`0 warnings/errors`); `vite build` clean |
+| 2026-12-05 | MySQL Migrations `005`–`007` (Modules 5, 7, 8) | External `mysqldump` backups + `005`–`007` SQL migrations + FK/row-count verification | **PASSED** | Backups `eduai_pre_m5_backup.sql`, `eduai_pre_m7_backup.sql`, `eduai_pre_m8_backup.sql` created outside OneDrive; 17 MySQL tables verified; `users: 3, subjects: 1` preserved |
+| 2026-12-05 | Modules 1–9 Full Backend Regression Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASSED (Mocked AI)** | `23/23` tests passed across all modules: AI service, chunking, PDF AI, PYQ, assignments, quizzes, career roadmap, analytics, settings, admin RBAC/audit logs, rate limiter (`429`), security headers, quota (`413`), stale recovery, dry-run orphan check |
+| 2026-12-05 | Modules 1–9 Final Frontend Lint & Build | `npm.cmd run lint` (`oxlint`) & `npm.cmd run build` (`vite build`) | **PASSED** | `0 warnings, 0 errors` across `37` files; `42 modules transformed` cleanly |
 
 ---
 

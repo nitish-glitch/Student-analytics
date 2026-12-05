@@ -880,3 +880,10 @@ export function getAdminAuditLogs(limit = 50) {
   return apiRequest(`/admin/audit-logs?limit=${encodeURIComponent(limit)}`)
 
 }
+
+
+export function getAdminStorageAudit() {
+
+  return apiRequest('/admin/storage-audit')
+
+}

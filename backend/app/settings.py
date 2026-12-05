@@ -12,13 +12,14 @@ from app.document_ai import get_ai_service
 from app.models import (
     Assignment,
     CareerRoadmap,
-    Document,
     DocumentAIOutput,
-    PreviousYearPaper,
     Quiz,
-    Subject,
     User,
     UserPreference,
+)
+from app.security_hardening import (
+    MAX_STORAGE_BYTES_PER_STUDENT,
+    calculate_user_storage_usage,
 )
 
 
@@ -26,8 +27,6 @@ router = APIRouter(
     prefix="/settings",
     tags=["Settings & Account Management"],
 )
-
-MAX_STORAGE_BYTES_PER_STUDENT = 250 * 1024 * 1024  # 250 MB soft quota per account
 
 
 class UserPreferencesPayload(BaseModel):
@@ -90,31 +89,8 @@ def _get_or_create_preferences(user_id: int, db: Session) -> UserPreference:
 
 
 def _build_storage_usage(user_id: int, db: Session) -> StorageUsageSummary:
-    subject_ids = [
-        row[0]
-        for row in db.query(Subject.id).filter(Subject.user_id == user_id).all()
-    ]
-    doc_sizes = (
-        [
-            int(row[0] or 0)
-            for row in db.query(Document.file_size)
-            .filter(Document.subject_id.in_(subject_ids))
-            .all()
-        ]
-        if subject_ids
-        else []
-    )
-    pyq_sizes = [
-        int(row[0] or 0)
-        for row in db.query(PreviousYearPaper.file_size)
-        .filter(PreviousYearPaper.user_id == user_id)
-        .all()
-    ]
-
-    document_bytes = sum(doc_sizes)
-    pyq_bytes = sum(pyq_sizes)
-    total_bytes = document_bytes + pyq_bytes
-    usage_pct = round(min(100.0, (total_bytes / MAX_STORAGE_BYTES_PER_STUDENT) * 100.0), 2)
+    stats = calculate_user_storage_usage(user_id=user_id, db=db)
+    usage_pct = round(min(100.0, (stats.total_bytes / MAX_STORAGE_BYTES_PER_STUDENT) * 100.0), 2)
 
     ai_outputs_count = (
         db.query(DocumentAIOutput).filter(DocumentAIOutput.user_id == user_id).count()
@@ -128,12 +104,12 @@ def _build_storage_usage(user_id: int, db: Session) -> StorageUsageSummary:
     )
 
     return StorageUsageSummary(
-        document_files_count=len(doc_sizes),
-        document_bytes=document_bytes,
-        pyq_files_count=len(pyq_sizes),
-        pyq_bytes=pyq_bytes,
-        total_files_count=len(doc_sizes) + len(pyq_sizes),
-        total_bytes=total_bytes,
+        document_files_count=stats.document_files_count,
+        document_bytes=stats.document_bytes,
+        pyq_files_count=stats.pyq_files_count,
+        pyq_bytes=stats.pyq_bytes,
+        total_files_count=stats.document_files_count + stats.pyq_files_count,
+        total_bytes=stats.total_bytes,
         quota_bytes=MAX_STORAGE_BYTES_PER_STUDENT,
         usage_percentage=usage_pct,
         ai_outputs_count=ai_outputs_count,

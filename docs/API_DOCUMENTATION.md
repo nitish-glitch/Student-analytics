@@ -10,7 +10,7 @@
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Public | Returns welcome message and running status |
-| `GET` | `/health` | Public | Health check (`{"status": "healthy"}`) |
+| `GET` | `/health` | Public | Safe non-secret health check (`status`, `database`, `ai_service`) |
 
 ---
 
@@ -21,6 +21,7 @@
 | `POST` | `/auth/login` | Public | `200`, `401`, `403`, `422` | Verifies email + password and active status; returns `access_token`, `token_type`, and `user`. |
 | `GET` | `/auth/me` | Bearer | `200`, `401` | Returns current authenticated `UserResponse`. |
 | `PATCH` | `/auth/me` | Bearer | `200`, `401`, `422` | Updates `full_name` (required by `UserUpdate`) and optional `course`, `semester`, `specialization`, `institution`. |
+| `POST` | `/auth/change-password` | Bearer | `200`, `400`, `401`, `422` | Verifies `current_password` and updates Argon2 hash (`new_password` 8–128 chars). |
 
 ---
 
@@ -42,8 +43,8 @@ All routes verify ownership through `Subject.user_id == current_user.id`.
 
 | Method | Path | Auth | Status Codes | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/documents/upload` | Bearer | `201`, `400`, `401`, `404`, `413`, `500` | Multipart `FormData` (`subject_id`, `file`). Checks `.pdf` extension, `%PDF-` signature, max `20 MiB`. |
-| `GET` | `/documents` | Bearer | `200`, `401`, `404`, `422` | Lists student's documents (optional `?subject_id=`). Defers `extracted_text`. |
+| `POST` | `/documents/upload` | Bearer | `201`, `400`, `401`, `404`, `413`, `500` | Multipart `FormData` (`subject_id`, `file`). Checks `.pdf` extension, `%PDF-` signature, max `20 MiB` per file, and `250 MB` per-account storage quota. |
+| `GET` | `/documents` | Bearer | `200`, `401`, `404`, `422` | Lists student's documents (optional `?subject_id=&limit=&offset=`). Defers `extracted_text`. |
 | `GET` | `/documents/{document_id}` | Bearer | `200`, `401`, `404` | Returns `DocumentDetailResponse` including `extraction_error`. |
 | `POST` | `/documents/{document_id}/extract` | Bearer | `200`, `401`, `404`, `409`, `500` | Locks row, extracts page-numbered text via `pypdf` (`300` pages / `1,000,000` chars max). Statuses: `pending`, `processing`, `completed`, `no_text`, `failed`. |
 | `GET` | `/documents/{document_id}/text` | Bearer | `200`, `401`, `404` | Returns `DocumentTextResponse` including `extracted_text`. |
@@ -116,3 +117,50 @@ All routes enforce `user_id == current_user.id`. `correct_answer` and `explanati
 | `GET` | `/quizzes/attempts/history` | Bearer | `200`, `401` | Lists attempt history and subject-wise average/best scores. |
 | `GET` | `/quizzes/attempts/{attempt_id}` | Bearer | `200`, `401`, `404` | Returns detailed attempt review. |
 | `DELETE` | `/quizzes/{quiz_id}` | Bearer | `204`, `401`, `404` | Deletes quiz and cascading questions/attempts. |
+
+---
+
+## 9. Personalized Career Roadmap (`backend/app/career.py`)
+All routes enforce `user_id == current_user.id`.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/career/roles` | Bearer | `200`, `401` | Lists curated B.Tech CS / AI / Software career role tracks. |
+| `POST` | `/career/generate` | Bearer | `201`, `401`, `422`, `500` | Computes skill gaps & creates 4-stage roadmap + milestones (live AI if enabled+consented, else curated templates). |
+| `GET` | `/career/roadmaps` | Bearer | `200`, `401` | Lists saved roadmaps with completion counts. |
+| `GET` | `/career/roadmaps/{roadmap_id}` | Bearer | `200`, `401`, `404` | Returns full roadmap stages, skill gaps, and ordered milestones. |
+| `PATCH` | `/career/milestones/{milestone_id}` | Bearer | `200`, `401`, `404` | Toggles milestone completion & returns recalculated roadmap progress. |
+| `DELETE` | `/career/roadmaps/{roadmap_id}` | Bearer | `204`, `401`, `404` | Deletes roadmap and cascading milestones. |
+
+---
+
+## 10. Performance Analytics (`backend/app/analytics.py`)
+All calculations use only persisted student-owned DB records (zero fabricated values).
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/analytics/summary` | Bearer | `200`, `401` | Returns `KPIOverview` (subjects, documents, quizzes taken, avg score, streak days, career milestones). |
+| `GET` | `/analytics/dashboard` | Bearer | `200`, `401` | Returns KPIs, weekly/monthly study trend arrays, strong vs weak topics, subject breakdown, insights, and recent activities. |
+
+---
+
+## 11. Settings & Account Management (`backend/app/settings.py`)
+Permanent account deletion is intentionally disabled (`account_deletion_enabled: false`).
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/settings` | Bearer | `200`, `401` | Returns student preferences, storage usage vs `250 MB` quota, and non-secret AI status. |
+| `PATCH` | `/settings` | Bearer | `200`, `401`, `422` | Updates notification, privacy, and AI explanation style preferences. |
+
+---
+
+## 12. Administration (`backend/app/admin.py`)
+Strictly enforces `Depends(require_admin)` (`403 Forbidden` for students). Exposes zero private PDFs, chats, assignments, passwords, or API keys.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/admin/overview` | Admin | `200`, `401`, `403` | Aggregate system counts, total storage bytes, DB status, and non-secret AI status. |
+| `GET` | `/admin/users` | Admin | `200`, `401`, `403` | Paginated directory (`?limit=&offset=&search=`) excluding secrets. |
+| `PATCH` | `/admin/users/{user_id}/status` | Admin | `200`, `400`, `401`, `403`, `404` | Activates/deactivates account (blocks self-deactivation) and writes `admin_audit_logs`. |
+| `GET` | `/admin/audit-logs` | Admin | `200`, `401`, `403` | Lists immutable admin actions (`?limit=&offset=`). |
+| `GET` | `/admin/storage-audit` | Admin | `200`, `401`, `403` | Non-destructive dry-run report of orphaned disk files and missing records. |

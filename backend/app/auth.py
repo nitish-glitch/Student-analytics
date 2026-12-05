@@ -21,6 +21,7 @@ from app.security import (
 )
 
 from app.dependencies import get_current_user
+from app.security_hardening import check_auth_rate_limit
 
 
 router = APIRouter(
@@ -33,7 +34,8 @@ router = APIRouter(
 @router.post(
     "/register",
     response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(check_auth_rate_limit)],
 )
 def register_user(
     user_data: UserCreate,
@@ -68,7 +70,10 @@ def register_user(
 
 
 # 2. STUDENT LOGIN
-@router.post("/login")
+@router.post(
+    "/login",
+    dependencies=[Depends(check_auth_rate_limit)],
+)
 def login_user(
     user_data: UserLogin,
     db: Session = Depends(get_db)

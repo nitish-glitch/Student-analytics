@@ -1,6 +1,13 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.ai_service import CentralAIService
+from app.database import get_db
+from app.document_ai import get_ai_service
+from app.security_hardening import SecurityHeadersMiddleware
 
 from app.auth import router as auth_router
 from app.subjects import router as subject_router
@@ -37,6 +44,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 # =====================================
@@ -94,5 +102,18 @@ def home():
 # =====================================
 
 @app.get("/health")
-def health_check():
-    return {"status": "healthy"}
+def health_check(
+    db: Session = Depends(get_db),
+    ai_service: CentralAIService = Depends(get_ai_service),
+):
+    db_status = "ok"
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        db_status = "error"
+
+    return {
+        "status": "healthy" if db_status == "ok" else "degraded",
+        "database": db_status,
+        "ai_service": ai_service.get_status_summary(),
+    }

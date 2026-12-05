@@ -29,6 +29,7 @@ from app.file_storage import (
 )
 from app.models import PYQAnalysisResult, PreviousYearPaper, User
 from app.pdf_processor import process_stored_pdf
+from app.security_hardening import enforce_user_storage_quota
 from app.pyq_analyzer import run_pyq_analysis
 from app.pyq_schemas import (
     PYQAnalysisResponse,
@@ -133,6 +134,11 @@ async def upload_pyq_paper(
     )
 
     try:
+        enforce_user_storage_quota(
+            user_id=user_id,
+            incoming_bytes=saved_file["file_size"],
+            db=db,
+        )
         paper = PreviousYearPaper(
             subject_id=owned_subject_id,
             user_id=user_id,
@@ -152,6 +158,18 @@ async def upload_pyq_paper(
         db.flush()
         db.refresh(paper)
         response_data = PYQPaperResponse.model_validate(paper)
+    except HTTPException:
+        db.rollback()
+        try:
+            delete_pdf_file(
+                user_id=user_id,
+                stored_filename=saved_file["stored_filename"],
+                base_dir=PYQ_STORAGE_DIR,
+            )
+        except Exception:
+            logger.exception("Failed to clean up PYQ PDF after HTTP rejection")
+        raise
+
     except Exception as exc:
         db.rollback()
         try:

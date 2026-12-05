@@ -9,6 +9,7 @@ from app.ai_service import CentralAIService
 from app.database import get_db
 from app.dependencies import require_admin
 from app.document_ai import get_ai_service
+from app.maintenance import StorageAuditReport, inspect_orphaned_files_dry_run
 from app.models import (
     AdminAuditLog,
     Assignment,
@@ -249,3 +250,11 @@ def list_admin_audit_logs(
         )
         for log, actor_email in rows
     ]
+
+
+@router.get("/storage-audit", response_model=StorageAuditReport)
+def run_admin_storage_audit_dry_run(
+    db: Session = Depends(get_db),
+):
+    """Non-destructive dry-run report of orphaned disk files and missing records."""
+    return inspect_orphaned_files_dry_run(db)
