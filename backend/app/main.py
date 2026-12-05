@@ -1,0 +1,66 @@
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.auth import router as auth_router
+from app.subjects import router as subject_router
+from app.documents import router as document_router
+
+
+# =====================================
+# CREATE FASTAPI APPLICATION
+# =====================================
+
+app = FastAPI(
+    title="EduAI Backend",
+    description="Backend API for the EduAI Student Learning Platform",
+    version="1.0.0"
+)
+
+
+# =====================================
+# CORS CONFIGURATION
+# =====================================
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# =====================================
+# REGISTER API ROUTERS
+# =====================================
+
+# Authentication and student profile
+app.include_router(auth_router)
+
+# Subject Workspace
+app.include_router(subject_router)
+
+# AI PDF Assistant
+app.include_router(document_router)
+
+
+# =====================================
+# HOME ENDPOINT
+# =====================================
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to EduAI Backend!",
+        "status": "Running successfully"
+    }
+
+
+# =====================================
+# HEALTH CHECK ENDPOINT
+# =====================================
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
