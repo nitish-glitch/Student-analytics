@@ -1,0 +1,64 @@
+# Development Roadmap — EduAI
+
+## Status Legend
+* **Manually verified** — Implemented and personally verified by project owner
+* **Implemented** — Built in code, awaiting automated/manual verification
+* **Automated checks passed** — Lint/build/automated checks passed, awaiting final manual testing
+* **Implementation in progress** — Actively being built
+* **Approved** — Approved by project owner to begin
+* **Planned** — Scheduled on roadmap
+* **Blocked** — Waiting on dependency or owner decision
+* **Deferred** — Intentionally postponed until core app is complete
+
+---
+
+## Completed Foundation (Phases 1–5 up to Task 54)
+* **Phase 1 — Project Foundation**: Frontend (React + Vite + Tailwind CSS), Backend (FastAPI + `.venv` + MySQL + SQLAlchemy + CORS + `/health`). *(Implemented)*
+* **Phase 2 — Dashboard & UI Layout**: Responsive dark-navy sidebar, top navbar, hero welcome banner, KPI cards, Quick Tools, Your Subjects, custom SVG progress charts, AI Insights card, and placeholder pages. *(Implemented; partial placeholder metrics)*
+* **Phase 3 — Authentication & Student Profile**: Registration, login, Argon2 password hashing, HS256 JWT auth, `/auth/me` retrieval & profile editing. *(Implemented)*
+* **Phase 4 — Subject Workspace**: Full user-scoped subject CRUD, uppercase code normalization, duplicate code prevention, search, modals. *(Implemented)*
+* **Phase 5 Foundation (Tasks 41–54)**: Local private PDF storage (`20 MiB` max), `pypdf` text extraction (`300` pages / `1,000,000` chars max), document CRUD/download APIs, `AIPDFAssistant.jsx`, and Task 54 Subject Workspace ↔ AI PDF Assistant integration. *(Task 54: Manually verified)*
+
+---
+
+## Remaining Core Modules
+
+### Module 1 — Complete AI PDF Assistant *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 55**: Dynamic Dashboard PDF Counts *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 56**: AI Architecture and Provider Selection *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 57**: Central AI Service *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 58**: AI Summary Generator *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 59**: AI Study Notes Generator *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 60**: Important Questions Generator *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 61**: Chat with PDF *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* **Task 62**: Module-level automated integration verification *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+
+### Module 2 — Previous Year Question Paper Analysis *(Planned)*
+* Upload and organize previous exam papers by subject/semester/year, extract questions, analyze repeated questions, topic frequency, unit distribution, marks breakdown, and preparation priorities.
+
+### Module 3 — AI Assignment Helper *(Planned)*
+* Assignment question input, step-by-step conceptual explanations, programming/debugging guidance, math problem solving, and assignment history.
+
+### Module 4 — AI Quiz Generator *(Planned)*
+* Subject-based & PDF-based quizzes, configurable difficulty & question count, interactive assessment, automatic scoring, explanations, and attempt history.
+
+### Module 5 — Personalized Career Roadmap *(Planned)*
+* Collect student interests/goals, skill gap analysis, personalized learning roadmaps, project & resource recommendations, and milestone tracking.
+
+### Module 6 — Performance Analytics *(Planned)*
+* Replace placeholder dashboard stats and build dedicated analytics using actual student subjects, PDFs, quizzes, study activity, streaks, strong/weak topics, and recommendations.
+
+### Module 7 — Settings & Account Management *(Planned)*
+* Account settings, password change, privacy controls, notification preferences, storage usage view, and session controls.
+
+### Module 8 — Administration *(Planned)*
+* Backend-verified admin role access, student management, application/storage/AI usage monitoring, system health, and audit logs.
+
+### Module 9 — Final Security & Performance Optimization *(Planned)*
+* Security audit, expired session handling, API rate limiting, per-student storage quotas, DB optimization, AI usage limits, accessibility, and responsive verification.
+
+### Module 10 — Comprehensive Final Testing *(Planned)*
+* Full end-to-end automated and personal module-by-module manual testing across all features before final acceptance.
+
+### Module 11 — Cloud Storage & Production Deployment *(Deferred)*
+* Object storage migration (S3 / R2), managed MySQL, HTTPS, custom domain, background workers, and production deployment — deferred until core modules are approved.

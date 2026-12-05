@@ -286,7 +286,12 @@ export function Dashboard({
                       </p>
 
                       <p className="text-[11px] text-slate-400">
-                        {subject.filesCount} files &middot;
+                        {typeof subject.filesCount === 'number'
+                          ? subject.filesCount === 1
+                            ? '1 file'
+                            : `${subject.filesCount} files`
+                          : 'File count unavailable'}
+                        {' · '}
                         Last accessed: {subject.lastAccessed}
                       </p>
 

@@ -1,0 +1,42 @@
+# Testing Log — EduAI
+
+## Status Legend
+* **PASSED** | **FAILED** | **NOT RUN** | **BLOCKED**
+
+---
+
+## 1. Automated & Verification Checks Executed So Far
+
+| Date | Scope | Command / Check | Result | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-05 | Task 54 (`.gitignore`) | `git check-ignore -v` on `backend/uploads/`, `.env`, `.venv/`, `node_modules/`, `dist/`, `__pycache__/`, DB backup patterns | **PASSED** | Sensitive/generated paths excluded; `.env.example`, `package-lock.json`, `docs/`, source files remain unignored |
+| 2026-12-05 | Task 54 (Frontend lint) | `npm.cmd run lint` (`oxlint`) | **PASSED** | `0 warnings`, `0 errors` across `24` files |
+| 2026-12-05 | Task 54 (Frontend build) | `npm.cmd run build` (`vite build`) | **PASSED** | `29 modules transformed`, built in `271ms` |
+| 2026-12-05 | Backend import | `.\.venv\Scripts\python.exe -c "from app.main import app; print('Backend loaded successfully')"` | **PASSED** | FastAPI app imported cleanly |
+| 2026-12-05 | Backend health | `GET http://127.0.0.1:8000/health` | **PASSED** | Returned `{"status": "healthy"}` |
+| 2026-12-05 | Unauthenticated UI smoke test | Browser visit to `http://localhost:5173/` | **PASSED** | `200 OK`, Auth/Login UI rendered, `0` console errors |
+| 2026-12-05 | Git Checkpoint (`5acb8d4`) | Secret pattern scan + `git status` + `git rev-list --count origin/main..HEAD` | **PASSED** | `52` approved files committed locally; `0` secrets matched; `0` files pushed remotely |
+| 2026-12-05 | Task 55 & Module 1 Frontend | `npm.cmd run lint` (`oxlint`) & `npm.cmd run build` (`vite build`) | **PASSED** | `0 warnings, 0 errors` across `29` files; `34 modules transformed`, built in `245ms` |
+| 2026-12-05 | Task 56 Live Gemini Synthetic Check | Synthetic prompt (`"Explain what artificial intelligence is in two simple sentences."`) using `gemini-3.6-flash` | **BLOCKED (403 Free Tier Unavailable)** | API key authenticated (`models.list()` returned catalog), but project returned `403 PERMISSION_DENIED`: Gemini API free tier not available for college account project |
+| 2026-12-05 | MySQL Migration `001` | `mysqldump` backup + `001_add_ai_pdf_tables.sql` + FK/row-count verification | **PASSED** | Backup `eduai_pre_m1_backup.sql` (`5603` bytes) created; 3 tables & 5 `CASCADE` FKs verified; `users: 3`, `subjects: 1`, `documents: 0` unchanged |
+| 2026-12-05 | Tasks 57–62 Backend Automated Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASSED (Mocked AI)** | `13/13` unit & `TestClient` integration tests passed (`1.952s`) covering AI service limits, chunking, TF-IDF retrieval, prompt-injection sanitization, isolation, & cascade deletion |
+
+---
+
+## 2. Manual Testing Completed by Project Owner
+
+| Date | Task / Feature | Result | Notes |
+| :--- | :--- | :--- | :--- |
+| 2026-12-05 | **Task 54 — Subject Workspace Integration** | **PASSED (Manually verified)** | Verified Subject Workspace counts, `Open Workspace →` navigation, auto-selection/filtering in AI PDF Assistant, PDF upload/delete count refresh, direct navigation reset, Subject CRUD, and logout/login |
+
+---
+
+## 3. Comprehensive Final Manual Testing Queue (For Module 10)
+*(To be executed module by module once core development completes.)*
+
+- [ ] **Auth & Profile**: Registration validation, duplicate email error, login, wrong password error, expired JWT behavior, profile update persistence, logout cleanup.
+- [ ] **Dashboard**: Dynamic subject & PDF counts (`Task 55`), dynamic analytics (`Module 6`), search filtering, mobile/tablet/desktop responsiveness.
+- [ ] **Subject Workspace**: Create/edit/delete subjects, uppercase code normalization, duplicate code `409` handling, delete restriction while PDFs exist, search, `Open Workspace →` flow.
+- [ ] **AI PDF Assistant**: Drag-and-drop upload, invalid extension/`%PDF-` signature/`> 20 MiB` rejection, `pypdf` extraction (normal, encrypted, scanned/`no_text`), text viewer, download, delete, plus AI Summary / Notes / Questions / Chat (`Tasks 58–61` — requires a Free-Tier-eligible personal Gemini API key & `AI_ENABLED=true`).
+- [ ] **Core Academic Modules (Modules 2–7)**: PYQ Analysis, Assignment Helper, Quiz Generator, Career Roadmap, Performance Analytics, Settings.
+- [ ] **Security & Isolation (Modules 8–9)**: Cross-account isolation (`User A` cannot access/modify `User B` subjects, PDFs, or AI outputs), admin role enforcement, rate limiting, storage quotas.

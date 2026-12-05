@@ -25,6 +25,7 @@ import {
   getCurrentStudent,
   logoutStudent,
   getSubjects,
+  getDocuments,
 } from './services/api'
 
 
@@ -147,7 +148,11 @@ function createStudentProfile(student) {
 // PREPARE DASHBOARD SUBJECTS
 // =====================================
 
-function createDashboardSubjects(subjects) {
+function createDashboardSubjects(
+  subjects,
+  pdfCountsBySubject,
+  documentsUnavailable
+) {
 
   return subjects.map((subject) => ({
 
@@ -164,7 +169,9 @@ function createDashboardSubjects(subjects) {
         subject.id % SUBJECT_BADGE_COLORS.length
       ],
 
-    filesCount: '—',
+    filesCount: documentsUnavailable
+      ? null
+      : pdfCountsBySubject[subject.id] || 0,
 
     lastAccessed: 'Not tracked',
 
@@ -208,17 +215,23 @@ function DashboardWithSubjects({
   const [subjects, setSubjects] =
     useState([])
 
+  const [documents, setDocuments] =
+    useState([])
+
   const [loading, setLoading] =
     useState(true)
 
   const [error, setError] =
     useState('')
 
+  const [documentsError, setDocumentsError] =
+    useState('')
+
   const [reloadKey, setReloadKey] =
     useState(0)
 
 
-  // Load subjects from the backend
+  // Load subjects and document counts from the backend
 
   useEffect(() => {
 
@@ -230,24 +243,50 @@ function DashboardWithSubjects({
 
       setError('')
 
+      setDocumentsError('')
+
       try {
 
-        const data =
-          await getSubjects()
+        const [
+          subjectsResult,
+          documentsResult,
+        ] = await Promise.allSettled([
+          getSubjects(),
+          getDocuments(),
+        ])
 
+        if (subjectsResult.status === 'rejected') {
+          throw subjectsResult.reason
+        }
 
-        if (!Array.isArray(data)) {
-
+        if (!Array.isArray(subjectsResult.value)) {
           throw new Error(
             'Invalid subject data received.'
           )
-
         }
-
 
         if (!cancelled) {
 
-          setSubjects(data)
+          setSubjects(subjectsResult.value)
+
+          if (
+            documentsResult.status === 'fulfilled' &&
+            Array.isArray(documentsResult.value)
+          ) {
+            setDocuments(documentsResult.value)
+          } else {
+            const docErrorMessage =
+              documentsResult.status === 'rejected'
+                ? documentsResult.reason?.message
+                : 'Invalid document data received.'
+
+            setDocuments([])
+
+            setDocumentsError(
+              docErrorMessage ||
+              'Unable to retrieve document counts.'
+            )
+          }
 
         }
 
@@ -346,39 +385,66 @@ function DashboardWithSubjects({
   }
 
 
+  const pdfCountsBySubject = documents.reduce(
+    (counts, documentItem) => {
+      const key = documentItem.subject_id
+      counts[key] = (counts[key] || 0) + 1
+      return counts
+    },
+    {}
+  )
+
+
   // Render existing Dashboard
 
   return (
 
-    <Dashboard
+    <div className="space-y-4">
 
-      profile={profile}
+      {documentsError && (
 
-      stats={
-        createDashboardStats(
-          subjects.length
-        )
-      }
+        <div
+          role="status"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800"
+        >
+          Unable to load live PDF counts ({documentsError}). Subject cards remain available.
+        </div>
 
-      quickTools={QUICK_TOOLS}
+      )}
 
-      subjects={
-        createDashboardSubjects(
-          subjects
-        )
-      }
+      <Dashboard
 
-      progressByRange={
-        STUDY_PROGRESS_BY_RANGE
-      }
+        profile={profile}
 
-      insights={AI_INSIGHTS}
+        stats={
+          createDashboardStats(
+            subjects.length
+          )
+        }
 
-      searchQuery={searchQuery}
+        quickTools={QUICK_TOOLS}
 
-      onNavigate={onNavigate}
+        subjects={
+          createDashboardSubjects(
+            subjects,
+            pdfCountsBySubject,
+            Boolean(documentsError)
+          )
+        }
 
-    />
+        progressByRange={
+          STUDY_PROGRESS_BY_RANGE
+        }
+
+        insights={AI_INSIGHTS}
+
+        searchQuery={searchQuery}
+
+        onNavigate={onNavigate}
+
+      />
+
+    </div>
 
   )
 

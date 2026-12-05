@@ -448,3 +448,104 @@ export function deleteDocument(documentId) {
   )
 
 }
+
+
+// =====================================
+// AI PDF LEARNING TOOLS (TASKS 58-61)
+// =====================================
+
+
+// 18. Get AI service status
+
+export function getDocumentAIStatus() {
+
+  return apiRequest('/documents/ai/status')
+
+}
+
+
+// 19. Summary: retrieve saved versions & generate
+
+export function getDocumentSummaries(documentId) {
+
+  return apiRequest(`/documents/${documentId}/summary`)
+
+}
+
+export function generateDocumentSummary(documentId, payload) {
+
+  return apiRequest(`/documents/${documentId}/summary`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+
+// 20. Study Notes: retrieve saved versions & generate
+
+export function getDocumentNotes(documentId) {
+
+  return apiRequest(`/documents/${documentId}/notes`)
+
+}
+
+export function generateDocumentNotes(documentId, payload) {
+
+  return apiRequest(`/documents/${documentId}/notes`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+
+// 21. Important Questions: retrieve saved versions & generate
+
+export function getDocumentQuestions(documentId) {
+
+  return apiRequest(`/documents/${documentId}/questions`)
+
+}
+
+export function generateDocumentQuestions(documentId, payload) {
+
+  return apiRequest(`/documents/${documentId}/questions`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+
+// 22. Chat with PDF: sessions & messages
+
+export function getDocumentChatSessions(documentId) {
+
+  return apiRequest(`/documents/${documentId}/chat/sessions`)
+
+}
+
+export function createDocumentChatSession(documentId, title = 'New Conversation') {
+
+  return apiRequest(`/documents/${documentId}/chat/sessions`, {
+    method: 'POST',
+    body: JSON.stringify({ title }),
+  })
+
+}
+
+export function getDocumentChatMessages(documentId, sessionId) {
+
+  return apiRequest(`/documents/${documentId}/chat/sessions/${sessionId}`)
+
+}
+
+export function sendDocumentChatMessage(documentId, payload) {
+
+  return apiRequest(`/documents/${documentId}/chat`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}

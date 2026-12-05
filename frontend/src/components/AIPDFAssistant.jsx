@@ -9,7 +9,9 @@ import {
   getDocumentText,
   downloadDocument,
   deleteDocument,
+  getDocumentAIStatus,
 } from '../services/api'
+import { AIToolModal } from './pdf-ai/AIToolModal'
 
 
 // =====================================
@@ -230,6 +232,15 @@ export function AIPDFAssistant({
     useState(null)
 
 
+  // AI Tools modal & service status
+
+  const [aiStatus, setAiStatus] =
+    useState(null)
+
+  const [activeAITool, setActiveAITool] =
+    useState(null)
+
+
   const isBusy =
     uploading || busyDocumentId !== null
 
@@ -252,11 +263,14 @@ export function AIPDFAssistant({
         const [
           subjectData,
           documentData,
+          aiStatusResult,
         ] = await Promise.all([
 
           getSubjects(),
 
           getDocuments(),
+
+          getDocumentAIStatus().catch(() => null),
 
         ])
 
@@ -279,6 +293,8 @@ export function AIPDFAssistant({
         setSubjects(subjectData)
 
         setDocuments(documentData)
+
+        setAiStatus(aiStatusResult)
 
 
         // Preserve a valid selected subject
@@ -1684,30 +1700,47 @@ export function AIPDFAssistant({
               </div>
 
 
-              {/* Future AI Tools */}
+              {/* AI Learning Tools */}
 
               <div className="mt-4 border-t border-slate-100 pt-4">
 
                 <p className="mb-3 text-xs font-semibold text-slate-500">
-                  AI Learning Tools — Coming Soon
+                  {isCompleted
+                    ? 'AI Learning Tools'
+                    : 'AI Learning Tools (Extract text first)'}
                 </p>
 
                 <div className="grid grid-cols-2 gap-2">
 
                   {[
-                    '✨ AI Summary',
-                    '📝 Generate Notes',
-                    '📋 Important Questions',
-                    '💬 Chat with PDF',
-                  ].map((feature) => (
+                    { id: 'summary', label: '✨ AI Summary' },
+                    { id: 'notes', label: '📝 Generate Notes' },
+                    { id: 'questions', label: '📋 Important Questions' },
+                    { id: 'chat', label: '💬 Chat with PDF' },
+                  ].map((tool) => (
 
                     <button
-                      key={feature}
+                      key={tool.id}
                       type="button"
-                      disabled
-                      className="cursor-not-allowed rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs font-medium text-slate-400"
+                      disabled={!isCompleted || isBusy}
+                      onClick={() =>
+                        setActiveAITool({
+                          documentItem: item,
+                          tab: tool.id,
+                        })
+                      }
+                      title={
+                        isCompleted
+                          ? `Open ${tool.label}`
+                          : 'Extract PDF text first to enable this tool'
+                      }
+                      className={`rounded-xl border p-3 text-xs font-semibold transition ${
+                        isCompleted
+                          ? 'border-indigo-100 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 disabled:opacity-50'
+                          : 'cursor-not-allowed border-slate-100 bg-slate-50 font-medium text-slate-400'
+                      }`}
                     >
-                      {feature}
+                      {tool.label}
                     </button>
 
                   ))}
@@ -1888,6 +1921,22 @@ export function AIPDFAssistant({
           </div>
 
         </div>
+
+      )}
+
+
+      {/* ================================= */}
+      {/* AI LEARNING TOOLS MODAL           */}
+      {/* ================================= */}
+
+      {activeAITool && (
+
+        <AIToolModal
+          documentItem={activeAITool.documentItem}
+          initialTab={activeAITool.tab}
+          aiStatus={aiStatus}
+          onClose={() => setActiveAITool(null)}
+        />
 
       )}
 

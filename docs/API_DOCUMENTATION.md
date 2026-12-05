@@ -1,0 +1,70 @@
+# API Documentation — EduAI Backend
+
+* **Base URL (local development)**: `http://127.0.0.1:8000`
+* **Interactive Swagger Docs**: `http://127.0.0.1:8000/docs`
+* **Authentication**: Protected endpoints require `Authorization: Bearer <access_token>` (HS256 JWT).
+
+---
+
+## 1. System Endpoints (`backend/app/main.py`)
+| Method | Path | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public | Returns welcome message and running status |
+| `GET` | `/health` | Public | Health check (`{"status": "healthy"}`) |
+
+---
+
+## 2. Authentication & Profile (`backend/app/auth.py`)
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/auth/register` | Public | `201`, `400`, `422` | Creates student (`role="student"`). Requires `full_name` (2–100), `email`, `password` (8–128). |
+| `POST` | `/auth/login` | Public | `200`, `401`, `403`, `422` | Verifies email + password and active status; returns `access_token`, `token_type`, and `user`. |
+| `GET` | `/auth/me` | Bearer | `200`, `401` | Returns current authenticated `UserResponse`. |
+| `PATCH` | `/auth/me` | Bearer | `200`, `401`, `422` | Updates `full_name` (required by `UserUpdate`) and optional `course`, `semester`, `specialization`, `institution`. |
+
+---
+
+## 3. Subject Workspace (`backend/app/subjects.py`)
+All routes are scoped to `Subject.user_id == current_user.id`.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/subjects` | Bearer | `201`, `401`, `409`, `422` | Creates a subject (`name` 2–150, `code` 1–20 auto-uppercased, optional `description` <= 500). `409` on duplicate code per student. |
+| `GET` | `/subjects` | Bearer | `200`, `401` | Lists all subjects owned by the student (newest first). |
+| `GET` | `/subjects/{subject_id}` | Bearer | `200`, `401`, `404` | Returns one owned subject. |
+| `PATCH` | `/subjects/{subject_id}` | Bearer | `200`, `401`, `404`, `409`, `422` | Partial update; prevents duplicate code (`409`) and null required fields. |
+| `DELETE` | `/subjects/{subject_id}` | Bearer | `204`, `401`, `404`, `409` | Deletes subject; returns `409` if related `documents` exist (`ON DELETE RESTRICT`). |
+
+---
+
+## 4. AI PDF Assistant / Documents (`backend/app/documents.py`)
+All routes verify ownership through `Subject.user_id == current_user.id`.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/documents/upload` | Bearer | `201`, `400`, `401`, `404`, `413`, `500` | Multipart `FormData` (`subject_id`, `file`). Checks `.pdf` extension, `%PDF-` signature, max `20 MiB`. |
+| `GET` | `/documents` | Bearer | `200`, `401`, `404`, `422` | Lists student's documents (optional `?subject_id=`). Defers `extracted_text`. |
+| `GET` | `/documents/{document_id}` | Bearer | `200`, `401`, `404` | Returns `DocumentDetailResponse` including `extraction_error`. |
+| `POST` | `/documents/{document_id}/extract` | Bearer | `200`, `401`, `404`, `409`, `500` | Locks row, extracts page-numbered text via `pypdf` (`300` pages / `1,000,000` chars max). Statuses: `pending`, `processing`, `completed`, `no_text`, `failed`. |
+| `GET` | `/documents/{document_id}/text` | Bearer | `200`, `401`, `404` | Returns `DocumentTextResponse` including `extracted_text`. |
+| `GET` | `/documents/{document_id}/download` | Bearer | `200`, `401`, `404` | Streams stored PDF via `FileResponse` with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. |
+| `DELETE` | `/documents/{document_id}` | Bearer | `204`, `401`, `404`, `409`, `500` | Rejects deletion if `extraction_status == "processing"` (`409`). Deletes DB record then local PDF file. |
+
+---
+
+## 5. AI PDF Learning Tools (`backend/app/document_ai.py`)
+All routes require authentication, verify document ownership (`Subject.user_id == current_user.id`), require `extraction_status == "completed"`, and require explicit `consent_confirmed: true` for generation/chat calls.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/documents/ai/status` | Bearer | `200`, `401` | Returns non-secret AI status (`enabled`, `provider`, `model`, `configured`, `privacy_notice`). |
+| `GET` | `/documents/{document_id}/summary` | Bearer | `200`, `401`, `404` | Lists saved summary versions (newest first). |
+| `POST` | `/documents/{document_id}/summary` | Bearer | `201`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Generates & saves summary (`mode`: `short`, `detailed`, `exam_focused`). |
+| `GET` | `/documents/{document_id}/notes` | Bearer | `200`, `401`, `404` | Lists saved study notes versions (newest first). |
+| `POST` | `/documents/{document_id}/notes` | Bearer | `201`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Generates & saves structured notes (`mode`: `short`, `detailed`, `exam_focused`). |
+| `GET` | `/documents/{document_id}/questions` | Bearer | `200`, `401`, `404` | Lists saved practice question sets. |
+| `POST` | `/documents/{document_id}/questions` | Bearer | `201`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Generates & saves practice questions (`question_count` 1–20, `difficulty`, `categories`). |
+| `GET` | `/documents/{document_id}/chat/sessions` | Bearer | `200`, `401`, `404` | Lists PDF chat conversations owned by the student. |
+| `POST` | `/documents/{document_id}/chat/sessions` | Bearer | `201`, `400`, `401`, `404` | Creates a new chat conversation session. |
+| `GET` | `/documents/{document_id}/chat/sessions/{session_id}` | Bearer | `200`, `401`, `404` | Returns session metadata and ordered message history. |
+| `POST` | `/documents/{document_id}/chat` | Bearer | `200`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Retrieves top relevant `[Page N]` chunks (TF-IDF), sends bounded history + question, validates cited pages, and saves turns. |

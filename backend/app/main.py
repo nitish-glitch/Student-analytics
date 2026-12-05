@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import router as auth_router
 from app.subjects import router as subject_router
+from app.document_ai import router as document_ai_router
 from app.documents import router as document_router
 
 
@@ -40,6 +41,9 @@ app.include_router(auth_router)
 
 # Subject Workspace
 app.include_router(subject_router)
+
+# AI PDF Learning Tools (register before /{document_id} routes)
+app.include_router(document_ai_router)
 
 # AI PDF Assistant
 app.include_router(document_router)

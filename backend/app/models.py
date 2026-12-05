@@ -5,8 +5,10 @@ from sqlalchemy import (
     String,
     Boolean,
     DateTime,
+    Text,
     ForeignKey,
-    UniqueConstraint
+    UniqueConstraint,
+    Index
 )
 
 from sqlalchemy.sql import func
@@ -243,5 +245,228 @@ class Document(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
+        nullable=False
+    )
+
+
+# =====================================
+# 4. DOCUMENT AI OUTPUT MODEL
+# =====================================
+
+class DocumentAIOutput(Base):
+    __tablename__ = "document_ai_outputs"
+
+    __table_args__ = (
+        Index(
+            "ix_doc_ai_outputs_doc_type_created",
+            "document_id",
+            "output_type",
+            "created_at",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    document_id = Column(
+        Integer,
+        ForeignKey(
+            "documents.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False,
+        index=True
+    )
+
+    output_type = Column(
+        String(32),
+        nullable=False
+    )
+
+    options_json = Column(
+        Text,
+        nullable=False
+    )
+
+    content_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    cited_pages_json = Column(
+        Text,
+        nullable=True
+    )
+
+    provider = Column(
+        String(32),
+        nullable=False
+    )
+
+    model = Column(
+        String(100),
+        nullable=False
+    )
+
+    version = Column(
+        Integer,
+        default=1,
+        server_default="1",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False
+    )
+
+
+# =====================================
+# 5. DOCUMENT CHAT SESSION MODEL
+# =====================================
+
+class DocumentChatSession(Base):
+    __tablename__ = "document_chat_sessions"
+
+    __table_args__ = (
+        Index(
+            "ix_doc_chat_sessions_doc_user",
+            "document_id",
+            "user_id",
+            "updated_at",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    document_id = Column(
+        Integer,
+        ForeignKey(
+            "documents.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    title = Column(
+        String(150),
+        default="New Conversation",
+        server_default="New Conversation",
+        nullable=False
+    )
+
+    provider = Column(
+        String(32),
+        nullable=False
+    )
+
+    model = Column(
+        String(100),
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False
+    )
+
+
+# =====================================
+# 6. DOCUMENT CHAT MESSAGE MODEL
+# =====================================
+
+class DocumentChatMessage(Base):
+    __tablename__ = "document_chat_messages"
+
+    __table_args__ = (
+        Index(
+            "ix_doc_chat_messages_session_created",
+            "session_id",
+            "created_at",
+            "id",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    session_id = Column(
+        Integer,
+        ForeignKey(
+            "document_chat_sessions.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    role = Column(
+        String(20),
+        nullable=False
+    )
+
+    content = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    cited_pages_json = Column(
+        Text,
+        nullable=True
+    )
+
+    is_grounded = Column(
+        Boolean,
+        default=True,
+        server_default="1",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
         nullable=False
     )
