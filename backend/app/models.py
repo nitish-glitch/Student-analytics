@@ -985,3 +985,25 @@ class UserPreference(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
+
+# =====================================
+# 12. ADMIN AUDIT LOG MODEL
+# =====================================
+
+
+class AdminAuditLog(Base):
+    __tablename__ = "admin_audit_logs"
+
+    __table_args__ = (
+        Index("ix_admin_audit_logs_created", "created_at"),
+        Index("ix_admin_audit_logs_actor", "actor_user_id"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    actor_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    action = Column(String(64), nullable=False)
+    target_type = Column(String(32), nullable=False)
+    target_id = Column(Integer, nullable=True)
+    summary = Column(String(300), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+

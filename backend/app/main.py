@@ -12,6 +12,7 @@ from app.quizzes import router as quiz_router
 from app.career import router as career_router
 from app.analytics import router as analytics_router
 from app.settings import router as settings_router
+from app.admin import router as admin_router
 
 
 # =====================================
@@ -71,6 +72,9 @@ app.include_router(analytics_router)
 
 # Settings & Account Management
 app.include_router(settings_router)
+
+# Administration (role-gated)
+app.include_router(admin_router)
 
 
 # =====================================

@@ -842,3 +842,41 @@ export function updateUserSettings(payload) {
   })
 
 }
+
+
+export function getAdminOverview() {
+
+  return apiRequest('/admin/overview')
+
+}
+
+
+export function getAdminUsers({ limit = 50, offset = 0, search = '' } = {}) {
+
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  })
+  if (search && search.trim()) {
+    params.set('search', search.trim())
+  }
+  return apiRequest(`/admin/users?${params.toString()}`)
+
+}
+
+
+export function updateAdminUserStatus(userId, payload) {
+
+  return apiRequest(`/admin/users/${userId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+
+export function getAdminAuditLogs(limit = 50) {
+
+  return apiRequest(`/admin/audit-logs?limit=${encodeURIComponent(limit)}`)
+
+}

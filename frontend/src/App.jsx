@@ -15,6 +15,7 @@ import { QuizGenerator } from './components/QuizGenerator'
 import { CareerRoadmap } from './components/CareerRoadmap'
 import { PerformanceAnalytics } from './components/PerformanceAnalytics'
 import { SettingsPage } from './components/SettingsPage'
+import { AdminPage } from './components/AdminPage'
 
 import {
   AI_INSIGHTS,
@@ -618,11 +619,19 @@ export default function App() {
   // NAVIGATION CONFIGURATION
   // =====================================
 
+  const visibleSecondaryNavItems =
+    student?.role === 'admin'
+      ? [
+          ...SECONDARY_NAV_ITEMS,
+          { id: 'administration', label: 'Administration', icon: 'settings' },
+        ]
+      : SECONDARY_NAV_ITEMS
+
   const allNavItems = [
 
     ...PRIMARY_NAV_ITEMS,
 
-    ...SECONDARY_NAV_ITEMS,
+    ...visibleSecondaryNavItems,
 
   ]
 
@@ -804,7 +813,7 @@ export default function App() {
         }
 
         secondaryNavItems={
-          SECONDARY_NAV_ITEMS
+          visibleSecondaryNavItems
         }
 
         activeNav={activeNav}
@@ -1009,6 +1018,18 @@ export default function App() {
               student={student}
 
               onProfileUpdated={handleProfileUpdated}
+
+            />
+
+          ) : activeNav === 'administration' && student.role === 'admin' ? (
+
+            /* Administration (Admin Role Only) */
+
+            <AdminPage
+
+              key={student.id}
+
+              currentAdminId={student.id}
 
             />
 
