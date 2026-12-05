@@ -785,3 +785,17 @@ export function deleteCareerRoadmap(roadmapId) {
   })
 
 }
+
+
+export function getAnalyticsSummary() {
+
+  return apiRequest('/analytics/summary')
+
+}
+
+
+export function getAnalyticsDashboard() {
+
+  return apiRequest('/analytics/dashboard')
+
+}

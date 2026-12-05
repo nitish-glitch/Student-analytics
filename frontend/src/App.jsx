@@ -13,6 +13,7 @@ import { PYQAnalysis } from './components/PYQAnalysis'
 import { AssignmentHelper } from './components/AssignmentHelper'
 import { QuizGenerator } from './components/QuizGenerator'
 import { CareerRoadmap } from './components/CareerRoadmap'
+import { PerformanceAnalytics } from './components/PerformanceAnalytics'
 
 import {
   AI_INSIGHTS,
@@ -30,6 +31,7 @@ import {
   logoutStudent,
   getSubjects,
   getDocuments,
+  getAnalyticsDashboard,
 } from './services/api'
 
 
@@ -188,20 +190,68 @@ function createDashboardSubjects(
 // PREPARE DASHBOARD STATISTICS
 // =====================================
 
-function createDashboardStats(subjectCount) {
+function createDashboardStats(subjectCount, kpi) {
 
-  return KPI_STATS.map((stat) =>
+  const streakDays = kpi?.study_streak_days ?? 0
 
-    stat.id === 'stat-subjects'
+  return KPI_STATS.map((stat) => {
 
-      ? {
-          ...stat,
-          value: String(subjectCount),
-        }
+    if (stat.id === 'stat-subjects') {
+      return {
+        ...stat,
+        value: String(kpi?.subjects_count ?? subjectCount),
+      }
+    }
 
-      : stat
+    if (stat.id === 'stat-quizzes') {
+      return {
+        ...stat,
+        value: String(kpi?.quizzes_taken_count ?? 0),
+      }
+    }
 
-  )
+    if (stat.id === 'stat-avg') {
+      return {
+        ...stat,
+        value:
+          kpi?.average_quiz_score != null
+            ? `${kpi.average_quiz_score}%`
+            : '—',
+      }
+    }
+
+    if (stat.id === 'stat-streak') {
+      return {
+        ...stat,
+        value: `${streakDays} ${streakDays === 1 ? 'Day' : 'Days'}`,
+      }
+    }
+
+    return stat
+
+  })
+
+}
+
+
+function normalizeProgressByRange(apiRanges) {
+
+  if (!apiRanges || typeof apiRanges !== 'object') {
+    return STUDY_PROGRESS_BY_RANGE
+  }
+
+  const normalized = {}
+
+  for (const [label, rangeData] of Object.entries(apiRanges)) {
+    normalized[label] = {
+      overallPercent: rangeData?.overall_percent ?? 0,
+      points: Array.isArray(rangeData?.points) ? rangeData.points : [],
+    }
+  }
+
+  return Object.keys(normalized).length > 0
+    ? normalized
+    : STUDY_PROGRESS_BY_RANGE
 
 }
 
@@ -221,6 +271,9 @@ function DashboardWithSubjects({
 
   const [documents, setDocuments] =
     useState([])
+
+  const [analytics, setAnalytics] =
+    useState(null)
 
   const [loading, setLoading] =
     useState(true)
@@ -254,9 +307,11 @@ function DashboardWithSubjects({
         const [
           subjectsResult,
           documentsResult,
+          analyticsResult,
         ] = await Promise.allSettled([
           getSubjects(),
           getDocuments(),
+          getAnalyticsDashboard(),
         ])
 
         if (subjectsResult.status === 'rejected') {
@@ -290,6 +345,15 @@ function DashboardWithSubjects({
               docErrorMessage ||
               'Unable to retrieve document counts.'
             )
+          }
+
+          if (
+            analyticsResult.status === 'fulfilled' &&
+            analyticsResult.value
+          ) {
+            setAnalytics(analyticsResult.value)
+          } else {
+            setAnalytics(null)
           }
 
         }
@@ -422,7 +486,8 @@ function DashboardWithSubjects({
 
         stats={
           createDashboardStats(
-            subjects.length
+            subjects.length,
+            analytics?.kpi
           )
         }
 
@@ -437,10 +502,16 @@ function DashboardWithSubjects({
         }
 
         progressByRange={
-          STUDY_PROGRESS_BY_RANGE
+          normalizeProgressByRange(
+            analytics?.progress_by_range
+          )
         }
 
-        insights={AI_INSIGHTS}
+        insights={
+          Array.isArray(analytics?.insights) && analytics.insights.length > 0
+            ? analytics.insights
+            : AI_INSIGHTS
+        }
 
         searchQuery={searchQuery}
 
@@ -878,6 +949,16 @@ export default function App() {
             /* Personalized Career Roadmap */
 
             <CareerRoadmap
+
+              key={student.id}
+
+            />
+
+          ) : activeNav === 'performance-analytics' ? (
+
+            /* Performance Analytics */
+
+            <PerformanceAnalytics
 
               key={student.id}
 
