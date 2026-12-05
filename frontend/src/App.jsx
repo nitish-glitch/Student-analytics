@@ -14,6 +14,7 @@ import { AssignmentHelper } from './components/AssignmentHelper'
 import { QuizGenerator } from './components/QuizGenerator'
 import { CareerRoadmap } from './components/CareerRoadmap'
 import { PerformanceAnalytics } from './components/PerformanceAnalytics'
+import { SettingsPage } from './components/SettingsPage'
 
 import {
   AI_INSIGHTS,
@@ -32,6 +33,7 @@ import {
   getSubjects,
   getDocuments,
   getAnalyticsDashboard,
+  setUnauthorizedHandler,
 } from './services/api'
 
 
@@ -540,6 +542,9 @@ export default function App() {
   const [checkingAuth, setCheckingAuth] =
     useState(true)
 
+  const [sessionNotice, setSessionNotice] =
+    useState('')
+
 
   // Navigation state
 
@@ -562,6 +567,22 @@ export default function App() {
   // =====================================
   // CHECK EXISTING AUTHENTICATION
   // =====================================
+
+  useEffect(() => {
+
+    setUnauthorizedHandler((message) => {
+      setStudent(null)
+      setSelectedPdfSubjectId(null)
+      setActiveNav('dashboard')
+      setSessionNotice(message || 'Your session expired. Please sign in again.')
+    })
+
+    return () => {
+      setUnauthorizedHandler(null)
+    }
+
+  }, [])
+
 
   useEffect(() => {
 
@@ -738,9 +759,22 @@ export default function App() {
 
     return (
 
-      <AuthPage
-        onAuthenticated={setStudent}
-      />
+      <div>
+
+        {sessionNotice && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-center text-xs font-medium text-amber-800">
+            {sessionNotice}
+          </div>
+        )}
+
+        <AuthPage
+          onAuthenticated={(authUser) => {
+            setSessionNotice('')
+            setStudent(authUser)
+          }}
+        />
+
+      </div>
 
     )
 
@@ -961,6 +995,20 @@ export default function App() {
             <PerformanceAnalytics
 
               key={student.id}
+
+            />
+
+          ) : activeNav === 'settings' ? (
+
+            /* Settings & Account Management */
+
+            <SettingsPage
+
+              key={student.id}
+
+              student={student}
+
+              onProfileUpdated={handleProfileUpdated}
 
             />
 

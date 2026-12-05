@@ -6,6 +6,8 @@ from app.database import get_db
 from app.models import User
 
 from app.schemas import (
+    PasswordChangeRequest,
+    PasswordChangeResponse,
     UserCreate,
     UserResponse,
     UserLogin,
@@ -159,3 +161,33 @@ def update_current_user(
     db.refresh(current_user)
 
     return current_user
+
+
+# 5. CHANGE CURRENT USER PASSWORD
+@router.post(
+    "/change-password",
+    response_model=PasswordChangeResponse
+)
+def change_current_user_password(
+    payload: PasswordChangeRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect."
+        )
+
+    if payload.current_password == payload.new_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from your current password."
+        )
+
+    current_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+
+    return PasswordChangeResponse(
+        message="Password updated successfully."
+    )

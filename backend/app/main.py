@@ -11,6 +11,7 @@ from app.assignments import router as assignment_router
 from app.quizzes import router as quiz_router
 from app.career import router as career_router
 from app.analytics import router as analytics_router
+from app.settings import router as settings_router
 
 
 # =====================================
@@ -67,6 +68,9 @@ app.include_router(career_router)
 
 # Performance Analytics
 app.include_router(analytics_router)
+
+# Settings & Account Management
+app.include_router(settings_router)
 
 
 # =====================================

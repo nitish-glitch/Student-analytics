@@ -965,3 +965,23 @@ class RoadmapMilestone(Base):
     completed_at = Column(DateTime(timezone=True), nullable=True)
     milestone_order = Column(Integer, nullable=False)
 
+
+# =====================================
+# 11. USER SETTINGS & PREFERENCES MODEL
+# =====================================
+
+
+class UserPreference(Base):
+    __tablename__ = "user_preferences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    email_notifications = Column(Boolean, default=True, server_default="1", nullable=False)
+    study_reminders = Column(Boolean, default=True, server_default="1", nullable=False)
+    ai_default_consent = Column(Boolean, default=False, server_default="0", nullable=False)
+    preferred_ai_tone = Column(String(32), default="balanced", server_default="balanced", nullable=False)
+    privacy_show_activity = Column(Boolean, default=True, server_default="1", nullable=False)
+    compact_dashboard = Column(Boolean, default=False, server_default="0", nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+

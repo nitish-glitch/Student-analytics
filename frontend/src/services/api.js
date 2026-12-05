@@ -3,6 +3,12 @@ const API_BASE_URL = 'http://127.0.0.1:8000'
 
 const TOKEN_KEY = 'eduai_access_token'
 
+let unauthorizedHandler = null
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null
+}
+
 
 // =====================================
 // COMMON API REQUEST FUNCTION
@@ -114,6 +120,16 @@ async function apiRequest(endpoint, options = {}) {
 
     }
 
+
+    const isAuthCredentialEndpoint =
+      endpoint === '/auth/login' || endpoint === '/auth/register'
+
+    if (response.status === 401 && !isAuthCredentialEndpoint) {
+      sessionStorage.removeItem(TOKEN_KEY)
+      if (unauthorizedHandler) {
+        unauthorizedHandler('Your session expired. Please sign in again.')
+      }
+    }
 
     throw new Error(errorMessage)
 
@@ -797,5 +813,32 @@ export function getAnalyticsSummary() {
 export function getAnalyticsDashboard() {
 
   return apiRequest('/analytics/dashboard')
+
+}
+
+
+export function changePassword(payload) {
+
+  return apiRequest('/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+
+export function getUserSettings() {
+
+  return apiRequest('/settings')
+
+}
+
+
+export function updateUserSettings(payload) {
+
+  return apiRequest('/settings', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
 
 }

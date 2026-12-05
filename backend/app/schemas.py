@@ -88,6 +88,17 @@ class UserResponse(BaseModel):
     institution: str | None = None
 
 
+class PasswordChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordChangeResponse(BaseModel):
+    message: str
+
+
 # =====================================
 # SUBJECT WORKSPACE SCHEMAS
 # =====================================
