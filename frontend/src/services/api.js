@@ -124,7 +124,7 @@ async function apiRequest(endpoint, options = {}) {
     const isAuthCredentialEndpoint =
       endpoint === '/auth/login' || endpoint === '/auth/register'
 
-    if (response.status === 401 && !isAuthCredentialEndpoint) {
+    if (response.status === 401 && !isAuthCredentialEndpoint && Boolean(token)) {
       sessionStorage.removeItem(TOKEN_KEY)
       if (unauthorizedHandler) {
         unauthorizedHandler('Your session expired. Please sign in again.')
@@ -199,7 +199,11 @@ export async function loginStudent(credentials) {
 
 // 3. Get logged-in student
 
-export function getCurrentStudent() {
+export async function getCurrentStudent() {
+
+  if (!sessionStorage.getItem(TOKEN_KEY)) {
+    return null
+  }
 
   return apiRequest('/auth/me')
 
