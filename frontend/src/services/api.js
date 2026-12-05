@@ -735,3 +735,53 @@ export function deleteQuiz(quizId) {
   })
 
 }
+
+
+export function getCareerRoles() {
+
+  return apiRequest('/career/roles')
+
+}
+
+
+export function generateCareerRoadmap(payload) {
+
+  return apiRequest('/career/generate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+
+export function getCareerRoadmaps() {
+
+  return apiRequest('/career/roadmaps')
+
+}
+
+
+export function getCareerRoadmap(roadmapId) {
+
+  return apiRequest(`/career/roadmaps/${roadmapId}`)
+
+}
+
+
+export function toggleRoadmapMilestone(milestoneId, isCompleted) {
+
+  return apiRequest(`/career/milestones/${milestoneId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_completed: Boolean(isCompleted) }),
+  })
+
+}
+
+
+export function deleteCareerRoadmap(roadmapId) {
+
+  return apiRequest(`/career/roadmaps/${roadmapId}`, {
+    method: 'DELETE',
+  })
+
+}

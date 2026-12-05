@@ -9,6 +9,7 @@ from app.documents import router as document_router
 from app.pyq import router as pyq_router
 from app.assignments import router as assignment_router
 from app.quizzes import router as quiz_router
+from app.career import router as career_router
 
 
 # =====================================
@@ -59,6 +60,9 @@ app.include_router(assignment_router)
 
 # AI Quiz Generator
 app.include_router(quiz_router)
+
+# Personalized Career Roadmap
+app.include_router(career_router)
 
 
 # =====================================

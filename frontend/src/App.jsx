@@ -12,6 +12,7 @@ import { AIPDFAssistant } from './components/AIPDFAssistant'
 import { PYQAnalysis } from './components/PYQAnalysis'
 import { AssignmentHelper } from './components/AssignmentHelper'
 import { QuizGenerator } from './components/QuizGenerator'
+import { CareerRoadmap } from './components/CareerRoadmap'
 
 import {
   AI_INSIGHTS,
@@ -867,6 +868,16 @@ export default function App() {
             /* AI Quiz Generator */
 
             <QuizGenerator
+
+              key={student.id}
+
+            />
+
+          ) : activeNav === 'career-roadmap' ? (
+
+            /* Personalized Career Roadmap */
+
+            <CareerRoadmap
 
               key={student.id}
 

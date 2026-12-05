@@ -917,3 +917,51 @@ class QuizAttemptAnswer(Base):
     question_id = Column(Integer, ForeignKey("quiz_questions.id", ondelete="CASCADE"), nullable=False)
     selected_answer = Column(String(500), nullable=True)
     is_correct = Column(Boolean, default=False, server_default="0", nullable=False)
+
+
+# =====================================
+# 10. PERSONALIZED CAREER ROADMAP MODELS
+# =====================================
+
+
+class CareerRoadmap(Base):
+    __tablename__ = "career_roadmaps"
+
+    __table_args__ = (
+        Index("ix_career_roadmaps_user_created", "user_id", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    target_role = Column(String(120), nullable=False)
+    career_goal = Column(String(300), nullable=False)
+    interests_json = Column(Text, nullable=False)
+    existing_skills_json = Column(Text, nullable=False)
+    skill_gaps_json = Column(Text, nullable=False)
+    roadmap_summary = Column(Text, nullable=False)
+    stages_json = Column(LONGTEXT, nullable=False)
+    ai_used = Column(Boolean, default=False, server_default="0", nullable=False)
+    ai_status_note = Column(String(500), nullable=False)
+    provider = Column(String(32), nullable=True)
+    model = Column(String(100), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class RoadmapMilestone(Base):
+    __tablename__ = "roadmap_milestones"
+
+    __table_args__ = (
+        Index("ix_roadmap_milestones_roadmap_order", "roadmap_id", "milestone_order"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    roadmap_id = Column(Integer, ForeignKey("career_roadmaps.id", ondelete="CASCADE"), nullable=False)
+    stage = Column(String(24), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=False)
+    milestone_type = Column(String(32), default="skill", server_default="skill", nullable=False)
+    is_completed = Column(Boolean, default=False, server_default="0", nullable=False)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    milestone_order = Column(Integer, nullable=False)
+
