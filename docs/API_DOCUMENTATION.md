@@ -87,3 +87,16 @@ All routes require authentication and enforce student ownership (`user_id == cur
 | `GET` | `/pyq/analyses` | Bearer | `200`, `401`, `404` | Lists saved analyses (optional `?subject_id=`). |
 | `GET` | `/pyq/analyses/{analysis_id}` | Bearer | `200`, `401`, `404` | Retrieves one saved analysis report. |
 | `DELETE` | `/pyq/analyses/{analysis_id}` | Bearer | `204`, `401`, `404` | Deletes one saved analysis record. |
+
+---
+
+## 7. AI Assignment Helper (`backend/app/assignments.py`)
+All routes require authentication and enforce `Assignment.user_id == current_user.id`.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/assignments/solve` | Bearer | `201`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Saves non-AI study guide when `AI_ENABLED=false`, or generates AI walkthrough when enabled + `consent_confirmed: true`. |
+| `POST` | `/assignments/{assignment_id}/reprocess` | Bearer | `200`, `400`, `401`, `404`, `429`, `502`, `503`, `504` | Reprocesses a saved assignment with AI once enabled + consented. |
+| `GET` | `/assignments` | Bearer | `200`, `401`, `404` | Lists assignment history (optional `?subject_id=&assignment_type=`). |
+| `GET` | `/assignments/{assignment_id}` | Bearer | `200`, `401`, `404` | Returns one saved assignment. |
+| `DELETE` | `/assignments/{assignment_id}` | Bearer | `204`, `401`, `404` | Deletes a saved assignment. |

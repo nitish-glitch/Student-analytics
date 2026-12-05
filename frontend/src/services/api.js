@@ -624,3 +624,49 @@ export function deletePYQAnalysis(analysisId) {
   })
 
 }
+
+
+// =====================================
+// AI ASSIGNMENT HELPER (MODULE 3)
+// =====================================
+
+
+export function solveAssignment(payload) {
+
+  return apiRequest('/assignments/solve', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+export function reprocessAssignment(assignmentId, consentConfirmed) {
+
+  return apiRequest(`/assignments/${assignmentId}/reprocess`, {
+    method: 'POST',
+    body: JSON.stringify({ consent_confirmed: consentConfirmed }),
+  })
+
+}
+
+export function getAssignments({ subjectId = null, assignmentType = null } = {}) {
+
+  const params = new URLSearchParams()
+  if (subjectId !== null && subjectId !== undefined && subjectId !== '') {
+    params.set('subject_id', String(subjectId))
+  }
+  if (assignmentType) {
+    params.set('assignment_type', assignmentType)
+  }
+  const query = params.toString()
+  return apiRequest(query ? `/assignments?${query}` : '/assignments')
+
+}
+
+export function deleteAssignment(assignmentId) {
+
+  return apiRequest(`/assignments/${assignmentId}`, {
+    method: 'DELETE',
+  })
+
+}

@@ -24,6 +24,8 @@
 | 2026-12-05 | MySQL Migration `002` (Module 2) | `mysqldump` backup + `002_add_pyq_analysis_tables.sql` + FK/row-count check | **PASSED** | Backup `eduai_pre_m2_backup.sql` (`9,644` bytes) created; `previous_year_papers` & `pyq_analysis_results` + 4 FKs verified; existing data preserved |
 | 2026-12-05 | Module 1 + Module 2 Backend Regression Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASSED (Mocked AI)** | `14/14` tests passed (`2.320s`): all 13 Module 1 tests + Module 2 PYQ upload, filtering, multi-paper deterministic & optional mocked AI analysis, subject delete restriction, & cross-account isolation |
 | 2026-12-05 | Module 2 Frontend Lint & Build | `npm.cmd run lint` (`oxlint`) & `npm.cmd run build` (`vite build`) | **PASSED** | `0 warnings, 0 errors` across `31` files; `36 modules transformed`, built cleanly |
+| 2026-12-05 | MySQL Migration `003` (Module 3) | External `mysqldump` backup + `003_add_assignment_helper_tables.sql` | **PASSED** | Backup `eduai_pre_m3_backup.sql` (`13,343` bytes) outside OneDrive; `assignments` table verified; all existing counts preserved |
+| 2026-12-05 | Modules 1–3 Regression & Assignment Tests | `unittest discover -s tests -v` + `oxlint` + `vite build` | **PASSED** | `15/15` backend tests passed; `oxlint` (`0 warnings, 0 errors`); `vite build` clean |
 
 ---
 

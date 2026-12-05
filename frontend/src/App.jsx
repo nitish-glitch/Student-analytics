@@ -10,6 +10,7 @@ import { ProfilePage } from './components/ProfilePage'
 import { SubjectWorkspace } from './components/SubjectWorkspace'
 import { AIPDFAssistant } from './components/AIPDFAssistant'
 import { PYQAnalysis } from './components/PYQAnalysis'
+import { AssignmentHelper } from './components/AssignmentHelper'
 
 import {
   AI_INSIGHTS,
@@ -847,6 +848,16 @@ export default function App() {
               key={student.id}
 
               onNavigate={handleNavigate}
+
+            />
+
+          ) : activeNav === 'assignment-helper' ? (
+
+            /* AI Assignment Helper */
+
+            <AssignmentHelper
+
+              key={student.id}
 
             />
 

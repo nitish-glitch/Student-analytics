@@ -711,3 +711,123 @@ class PYQAnalysisResult(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+
+# =====================================
+# 9. ASSIGNMENT HELPER MODEL
+# =====================================
+
+class Assignment(Base):
+    __tablename__ = "assignments"
+
+    __table_args__ = (
+        Index(
+            "ix_assignments_user_created",
+            "user_id",
+            "created_at",
+        ),
+        Index(
+            "ix_assignments_user_subject_type",
+            "user_id",
+            "subject_id",
+            "assignment_type",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False
+    )
+
+    subject_id = Column(
+        Integer,
+        ForeignKey(
+            "subjects.id",
+            ondelete="SET NULL"
+        ),
+        nullable=True
+    )
+
+    title = Column(
+        String(180),
+        nullable=False
+    )
+
+    question_text = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    code_or_context = Column(
+        LONGTEXT,
+        nullable=True
+    )
+
+    code_language = Column(
+        String(40),
+        nullable=True
+    )
+
+    assignment_type = Column(
+        String(32),
+        default="conceptual",
+        server_default="conceptual",
+        nullable=False
+    )
+
+    answer_length = Column(
+        String(20),
+        default="medium",
+        server_default="medium",
+        nullable=False
+    )
+
+    solution_json = Column(
+        LONGTEXT,
+        nullable=False
+    )
+
+    ai_used = Column(
+        Boolean,
+        default=False,
+        server_default="0",
+        nullable=False
+    )
+
+    ai_status_note = Column(
+        String(500),
+        nullable=False
+    )
+
+    provider = Column(
+        String(32),
+        nullable=True
+    )
+
+    model = Column(
+        String(100),
+        nullable=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False
+    )

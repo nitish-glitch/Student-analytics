@@ -36,8 +36,8 @@
 ### Module 2 — Previous Year Question Paper Analysis *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
 * Upload and organize previous exam papers by subject/semester/year, extract questions, detect repeated and similar questions, analyze topic frequency, unit distribution, marks breakdown, multi-paper trends, saved analysis history, and optional AI recommendations.
 
-### Module 3 — AI Assignment Helper *(Planned)*
-* Assignment question input, step-by-step conceptual explanations, programming/debugging guidance, math problem solving, and assignment history.
+### Module 3 — AI Assignment Helper *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* Assignment question & optional code/context input, subject & type/length selection, non-AI study guide fallback, AI step-by-step walkthrough & reprocessing, copy support, history search/filtering, and delete confirmation.
 
 ### Module 4 — AI Quiz Generator *(Planned)*
 * Subject-based & PDF-based quizzes, configurable difficulty & question count, interactive assessment, automatic scoring, explanations, and attempt history.

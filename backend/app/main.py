@@ -7,6 +7,7 @@ from app.subjects import router as subject_router
 from app.document_ai import router as document_ai_router
 from app.documents import router as document_router
 from app.pyq import router as pyq_router
+from app.assignments import router as assignment_router
 
 
 # =====================================
@@ -51,6 +52,9 @@ app.include_router(document_router)
 
 # Previous Year Question Paper Analysis
 app.include_router(pyq_router)
+
+# AI Assignment Helper
+app.include_router(assignment_router)
 
 
 # =====================================
