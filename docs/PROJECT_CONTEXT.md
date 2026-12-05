@@ -26,7 +26,7 @@
   * `pypdf` `7.2.0`, `python-dotenv` `1.2.4`, `python-multipart` `0.0.34`
   * `google-genai` `3.7.0` (pinned in `backend/requirements.txt`)
 * **Database**: MySQL (relational schema managed via SQLAlchemy models in `backend/app/models.py` and SQL migrations in `backend/migrations/`)
-* **AI Provider**: Google Gemini API (`AI_PROVIDER=gemini`, default configurable `AI_MODEL=gemini-3.6-flash`, `AI_ENABLED=false` by default; modular `CentralAIService`)
+* **AI Provider**: Google Gemini API (`AI_PROVIDER=gemini`, default configurable `AI_MODEL=gemini-3.6-flash`, `AI_TIMEOUT_MS=45000`, `AI_MAX_OUTPUT_TOKENS=4096`, `AI_ENABLED=true` enabled for local development/testing via `CentralAIService`)
 
 ## 4. Mandatory Rules & Security Boundaries
 * Never store or expose `.env` files, database passwords, JWT secrets, API keys, `.venv/`, `node_modules/`, or private uploaded student PDFs (`backend/uploads/`) in Git or documentation.

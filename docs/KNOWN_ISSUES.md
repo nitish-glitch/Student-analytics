@@ -5,9 +5,10 @@ This file tracks verified gaps, technical limitations, and future improvements w
 ---
 
 ## 1. Active Project / Codebase Items
-1. **College Google Account Gemini Free-Tier Restriction (`403 PERMISSION_DENIED`)**:
-   * The configured `GEMINI_API_KEY` from the college Google account authenticates against the Gemini API catalog (`models.list()` works), but `generate_content` returns `403`: *"The Gemini API free tier is not available for this project."*
-   * *Workaround / Next step*: Keep `AI_ENABLED=false` during offline/fallback operation, or replace `GEMINI_API_KEY` in `backend/.env` with a key generated from a personal `@gmail.com` Google AI Studio account when ready to test live AI responses.
+1. **Personal Gemini API Key Live Testing & Free-Tier Rate / Token Limits**:
+   * Replaced the earlier restricted college key (`403 PERMISSION_DENIED`) with a personal Google AI Studio API key in `backend/.env`, verified `19` `generateContent`-capable Gemini models, and enabled `AI_ENABLED=true` for local testing.
+   * **Token Budget Observation**: `gemini-3.6-flash` allocates reasoning/thinking tokens inside `max_output_tokens`, so structured Career Roadmap generation truncated under `2048` tokens. Defaults were increased to `AI_MAX_OUTPUT_TOKENS=4096` and `AI_TIMEOUT_MS=45000` (with concise milestone prompting in `career.py` and `MAX_TOKENS` detection in `ai_service.py`), resolving the issue across all 8 AI features.
+   * *Free-tier caution*: Still subject to Google AI Studio free-tier RPM/TPM quotas; avoid rapid repeated bulk clicks during manual testing.
 2. **Unused Legacy Dashboard Starter Files**:
    * `frontend/src/components/dashboard/` still contains 8 unused starter components from an earlier layout iteration (`AiRecommendationsCard.jsx`, `ContinueLearningSection.jsx`, `DailyGoalsCard.jsx`, `RecentNotesCard.jsx`, `SectionCard.jsx`, `SubjectProgressGrid.jsx`, `UpcomingExamsCard.jsx`, `WelcomeBanner.jsx`). Preserved intentionally; can be removed in a dedicated cleanup if desired.
 3. **In-Memory Rate Limiter Scope**:

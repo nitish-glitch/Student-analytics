@@ -612,12 +612,12 @@ def _generate_with_ai_or_fallback(
         f"Interests: {safe_interests}\n"
         f"Existing Skills: {safe_skills}\n"
         f"</student_profile>\n\n"
-        "Return structured JSON with:\n"
-        "- skill_gaps: concise list of missing skills compared to Existing Skills\n"
-        "- roadmap_summary: 2-3 clear encouraging sentences tailored to the goal\n"
+        "Return concise structured JSON with:\n"
+        "- skill_gaps: concise list of up to 8 missing skills compared to Existing Skills\n"
+        "- roadmap_summary: 2 clear sentences tailored to the goal\n"
         "- stages: exactly 4 stages with stage keys foundation, intermediate, advanced, projects, "
-        "each having title, overview, skills list, and 2-3 actionable milestones "
-        "(milestone_type one of skill, coursework, project, interview)."
+        "each having title, 1-2 sentence overview, 3-5 skills, and 2 concise actionable milestones "
+        "(1 sentence description each; milestone_type one of skill, coursework, project, interview)."
     )
 
     try:

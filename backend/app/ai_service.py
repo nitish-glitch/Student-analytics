@@ -104,13 +104,13 @@ def load_ai_settings() -> AISettings:
         provider=(os.getenv("AI_PROVIDER") or "gemini").strip().lower(),
         model=(os.getenv("AI_MODEL") or DEFAULT_GEMINI_MODEL).strip(),
         gemini_api_key=(os.getenv("GEMINI_API_KEY") or "").strip(),
-        timeout_ms=_parse_int(os.getenv("AI_TIMEOUT_MS"), default=30000, minimum=1000),
+        timeout_ms=_parse_int(os.getenv("AI_TIMEOUT_MS"), default=45000, minimum=1000),
         max_retries=_parse_int(os.getenv("AI_MAX_RETRIES"), default=2, minimum=0),
         max_input_chars=_parse_int(
             os.getenv("AI_MAX_INPUT_CHARS"), default=45000, minimum=500
         ),
         max_output_tokens=_parse_int(
-            os.getenv("AI_MAX_OUTPUT_TOKENS"), default=2048, minimum=64
+            os.getenv("AI_MAX_OUTPUT_TOKENS"), default=4096, minimum=64
         ),
         user_requests_per_minute=_parse_int(
             os.getenv("AI_USER_RPM_LIMIT"), default=10, minimum=1
@@ -233,9 +233,26 @@ class GeminiAIProvider:
                 status_code=502,
             ) from exc
 
+        candidates = getattr(response, "candidates", None) or []
+        finish_reason = (
+            str(getattr(candidates[0], "finish_reason", ""))
+            if candidates
+            else ""
+        )
+
         text = getattr(response, "text", None)
         if not isinstance(text, str) or not text.strip():
+            if "MAX_TOKENS" in finish_reason:
+                raise AIProviderError(
+                    "Gemini API response reached the max output tokens limit before completion.",
+                    status_code=502,
+                )
             raise AIProviderError("Gemini API returned an empty response.")
+        if "MAX_TOKENS" in finish_reason and request.response_schema is not None:
+            raise AIProviderError(
+                "Gemini API structured response reached the output token limit before completion.",
+                status_code=502,
+            )
         return text.strip()
 
 
