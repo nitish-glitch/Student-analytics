@@ -100,3 +100,19 @@ All routes require authentication and enforce `Assignment.user_id == current_use
 | `GET` | `/assignments` | Bearer | `200`, `401`, `404` | Lists assignment history (optional `?subject_id=&assignment_type=`). |
 | `GET` | `/assignments/{assignment_id}` | Bearer | `200`, `401`, `404` | Returns one saved assignment. |
 | `DELETE` | `/assignments/{assignment_id}` | Bearer | `204`, `401`, `404` | Deletes a saved assignment. |
+
+---
+
+## 8. AI Quiz Generator (`backend/app/quizzes.py`)
+All routes enforce `user_id == current_user.id`. `correct_answer` and `explanation` are hidden until submission/review.
+
+| Method | Path | Auth | Status Codes | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/quizzes/generate` | Bearer | `201`, `400`, `401`, `404`, `502`, `503`, `504` | Generates AI quiz (if `AI_ENABLED=true` + consented) or deterministic PDF/practice quiz (if `AI_ENABLED=false`). |
+| `POST` | `/quizzes/manual` | Bearer | `201`, `400`, `401`, `404` | Creates custom MCQ / True-False quiz. |
+| `GET` | `/quizzes` | Bearer | `200`, `401` | Lists student's quizzes. |
+| `GET` | `/quizzes/{quiz_id}` | Bearer | `200`, `401`, `404` | Returns questions without answers for quiz taking. |
+| `POST` | `/quizzes/{quiz_id}/attempts/submit` | Bearer | `200`, `400`, `401`, `404` | Scores strictly on backend, persists attempt & answers, returns review. |
+| `GET` | `/quizzes/attempts/history` | Bearer | `200`, `401` | Lists attempt history and subject-wise average/best scores. |
+| `GET` | `/quizzes/attempts/{attempt_id}` | Bearer | `200`, `401`, `404` | Returns detailed attempt review. |
+| `DELETE` | `/quizzes/{quiz_id}` | Bearer | `204`, `401`, `404` | Deletes quiz and cascading questions/attempts. |

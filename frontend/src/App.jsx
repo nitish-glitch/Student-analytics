@@ -11,6 +11,7 @@ import { SubjectWorkspace } from './components/SubjectWorkspace'
 import { AIPDFAssistant } from './components/AIPDFAssistant'
 import { PYQAnalysis } from './components/PYQAnalysis'
 import { AssignmentHelper } from './components/AssignmentHelper'
+import { QuizGenerator } from './components/QuizGenerator'
 
 import {
   AI_INSIGHTS,
@@ -856,6 +857,16 @@ export default function App() {
             /* AI Assignment Helper */
 
             <AssignmentHelper
+
+              key={student.id}
+
+            />
+
+          ) : activeNav === 'quiz-generator' ? (
+
+            /* AI Quiz Generator */
+
+            <QuizGenerator
 
               key={student.id}
 

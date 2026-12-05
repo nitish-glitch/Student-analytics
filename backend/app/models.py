@@ -2,6 +2,7 @@
 from sqlalchemy import (
     Column,
     Integer,
+    Float,
     String,
     Boolean,
     DateTime,
@@ -831,3 +832,88 @@ class Assignment(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+
+# =====================================
+# 10. QUIZ GENERATOR MODELS
+# =====================================
+
+class Quiz(Base):
+    __tablename__ = "quizzes"
+
+    __table_args__ = (
+        Index("ix_quizzes_user_created", "user_id", "created_at"),
+        Index("ix_quizzes_user_subject", "user_id", "subject_id"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    subject_id = Column(Integer, ForeignKey("subjects.id", ondelete="SET NULL"), nullable=True)
+    document_id = Column(Integer, ForeignKey("documents.id", ondelete="SET NULL"), nullable=True)
+    title = Column(String(180), nullable=False)
+    source_type = Column(String(24), default="subject", server_default="subject", nullable=False)
+    question_type = Column(String(24), default="mixed", server_default="mixed", nullable=False)
+    difficulty = Column(String(20), default="medium", server_default="medium", nullable=False)
+    question_count = Column(Integer, nullable=False)
+    time_limit_minutes = Column(Integer, nullable=True)
+    ai_used = Column(Boolean, default=False, server_default="0", nullable=False)
+    ai_status_note = Column(String(500), nullable=False)
+    provider = Column(String(32), nullable=True)
+    model = Column(String(100), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class QuizQuestion(Base):
+    __tablename__ = "quiz_questions"
+
+    __table_args__ = (
+        Index("ix_quiz_questions_quiz_order", "quiz_id", "question_order"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    quiz_id = Column(Integer, ForeignKey("quizzes.id", ondelete="CASCADE"), nullable=False)
+    question_order = Column(Integer, nullable=False)
+    question_type = Column(String(20), nullable=False)
+    question_text = Column(LONGTEXT, nullable=False)
+    options_json = Column(Text, nullable=False)
+    correct_answer = Column(String(500), nullable=False)
+    explanation = Column(Text, nullable=False)
+    topic_tag = Column(String(100), nullable=True)
+
+
+class QuizAttempt(Base):
+    __tablename__ = "quiz_attempts"
+
+    __table_args__ = (
+        Index("ix_quiz_attempts_user_submitted", "user_id", "submitted_at"),
+        Index("ix_quiz_attempts_quiz_user", "quiz_id", "user_id"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    quiz_id = Column(Integer, ForeignKey("quizzes.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    total_questions = Column(Integer, nullable=False)
+    correct_count = Column(Integer, nullable=False)
+    score_percent = Column(Float, nullable=False)
+    time_taken_seconds = Column(Integer, nullable=True)
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class QuizAttemptAnswer(Base):
+    __tablename__ = "quiz_attempt_answers"
+
+    __table_args__ = (
+        Index("ix_quiz_attempt_answers_attempt", "attempt_id"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    attempt_id = Column(Integer, ForeignKey("quiz_attempts.id", ondelete="CASCADE"), nullable=False)
+    question_id = Column(Integer, ForeignKey("quiz_questions.id", ondelete="CASCADE"), nullable=False)
+    selected_answer = Column(String(500), nullable=True)
+    is_correct = Column(Boolean, default=False, server_default="0", nullable=False)

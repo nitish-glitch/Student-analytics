@@ -39,8 +39,8 @@
 ### Module 3 — AI Assignment Helper *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
 * Assignment question & optional code/context input, subject & type/length selection, non-AI study guide fallback, AI step-by-step walkthrough & reprocessing, copy support, history search/filtering, and delete confirmation.
 
-### Module 4 — AI Quiz Generator *(Planned)*
-* Subject-based & PDF-based quizzes, configurable difficulty & question count, interactive assessment, automatic scoring, explanations, and attempt history.
+### Module 4 — AI Quiz Generator *(IMPLEMENTED — AWAITING FINAL MANUAL TESTING)*
+* Subject-based, PDF-based, and custom manual quizzes (MCQ & True/False), timed/untimed modes, interactive navigation, backend-verified scoring, answer explanations, incorrect review filter, retake flow, and attempt history.
 
 ### Module 5 — Personalized Career Roadmap *(Planned)*
 * Collect student interests/goals, skill gap analysis, personalized learning roadmaps, project & resource recommendations, and milestone tracking.

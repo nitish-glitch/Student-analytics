@@ -670,3 +670,68 @@ export function deleteAssignment(assignmentId) {
   })
 
 }
+
+
+// =====================================
+// AI QUIZ GENERATOR (MODULE 4)
+// =====================================
+
+
+export function generateQuiz(payload) {
+
+  return apiRequest('/quizzes/generate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+export function createManualQuiz(payload) {
+
+  return apiRequest('/quizzes/manual', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+export function getQuizzes() {
+
+  return apiRequest('/quizzes')
+
+}
+
+export function getQuizForTaking(quizId) {
+
+  return apiRequest(`/quizzes/${quizId}`)
+
+}
+
+export function submitQuizAttempt(quizId, payload) {
+
+  return apiRequest(`/quizzes/${quizId}/attempts/submit`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+}
+
+export function getQuizHistory() {
+
+  return apiRequest('/quizzes/attempts/history')
+
+}
+
+export function getQuizAttemptDetail(attemptId) {
+
+  return apiRequest(`/quizzes/attempts/${attemptId}`)
+
+}
+
+export function deleteQuiz(quizId) {
+
+  return apiRequest(`/quizzes/${quizId}`, {
+    method: 'DELETE',
+  })
+
+}

@@ -26,6 +26,8 @@
 | 2026-12-05 | Module 2 Frontend Lint & Build | `npm.cmd run lint` (`oxlint`) & `npm.cmd run build` (`vite build`) | **PASSED** | `0 warnings, 0 errors` across `31` files; `36 modules transformed`, built cleanly |
 | 2026-12-05 | MySQL Migration `003` (Module 3) | External `mysqldump` backup + `003_add_assignment_helper_tables.sql` | **PASSED** | Backup `eduai_pre_m3_backup.sql` (`13,343` bytes) outside OneDrive; `assignments` table verified; all existing counts preserved |
 | 2026-12-05 | Modules 1–3 Regression & Assignment Tests | `unittest discover -s tests -v` + `oxlint` + `vite build` | **PASSED** | `15/15` backend tests passed; `oxlint` (`0 warnings, 0 errors`); `vite build` clean |
+| 2026-12-05 | MySQL Migration `004` (Module 4) | External `mysqldump` backup + `004_add_quiz_generator_tables.sql` | **PASSED** | Backup `eduai_pre_m4_backup.sql` (`15,076` bytes); 4 quiz tables verified; existing counts preserved |
+| 2026-12-05 | Modules 1–4 Regression & Quiz Tests | `unittest discover -s tests -v` + `oxlint` + `vite build` | **PASSED** | `16/16` backend tests passed (answers hidden pre-submit, backend scoring, subject stats, isolation); `oxlint` (`0 warnings/errors`); `vite build` clean |
 
 ---
 
